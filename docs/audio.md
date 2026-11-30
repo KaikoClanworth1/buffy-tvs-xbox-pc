@@ -631,7 +631,7 @@ With `BTVS_AUDIO_LOG=1` the log now follows the game's own sound list: `game: lo
 <sample name>`, `... is told to fade out`, `... ended N s after it was told to fade out`, and
 `STILL SOUNDING` every 5 s for anything that has been fading for more than 3 s.
 
-**Not shown: the player's exact sound.** Six scripted cemetery fights (about 25 minutes of play in
+**Not shown: the player's exact sound.** Three scripted cemetery fights with this tracing on (about 14 minutes of run time in
 all, attacks, kicks and jumps by pad script) never made the game ask for a fade-out, and no
 character was sent flying in them, so **which sample it is, is not known** and the real event was
 not reproduced. What is known: the fault needs a looping sound that the game stops with a fade,
