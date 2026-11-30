@@ -68,6 +68,7 @@ static CRITICAL_SECTION s_cs;
 static int      s_ready, s_warned_event;
 static int      s_trace = -1;               /* BTVS_AUDIO_LOG: stream traffic, once a second */
 static struct { uint32_t packets, bytes, starves; uint64_t at; } s_tr[SLOTS];
+static int32_t  s_vol_traced[512];          /* BTVS_AUDIO_LOG: the last volume logged per voice (1: none yet) */
 
 /* the listener as the game last set it, pushed to the mixer on commit */
 static float    s_lpos[3], s_lfront[3] = { 0, 0, 1 }, s_ltop[3] = { 0, 1, 0 };
@@ -250,7 +251,181 @@ HOOK(DirectSoundUseFullHRTF_005A6D44)           { ret_stdcall(DS_OK, 0); }
 HOOK(IDirectSound_EnableHeadphones_005A7E50)    { ret_stdcall(DS_OK, 8); }
 
 /* The mixer runs on its own thread; there is no work to pump. */
-HOOK(DirectSoundDoWork_005A7835)                { ret_stdcall(DS_OK, 0); }
+/* ---- the game's sound manager and time ---------------------------------------
+ * TSoundManager::UpdateStatus (0x69350) runs once a frame. It calls DoWork
+ * (return address 0x6936D), then takes the time since its last call from
+ * GetTickCount (the last value is at 0x7CFD2C) and, on every n-th call, moves
+ * each sound's fade level by that time: a sound stopped with a fade-out time
+ * (TSoundManager::Stop) is only marked as fading, and is ended here once its
+ * level reaches zero.
+ *
+ * In the port the kernel's tick count stands still, so that time was always
+ * zero: no fade ever moved, and a sound the game stopped with a fade went on
+ * for ever -- for a loop (the whoosh of a character sent flying), until the
+ * level ended. DoWork is ours and is called just before the game reads the
+ * clock, so it sets the game's "last tick" back by the real time since the
+ * last call. Only the sound manager sees it; the frozen tick itself is the
+ * runtime's (docs/AREAS.md). BTVS_SOUND_FADES=0 turns this off (to compare).
+ *
+ * The manager, in esi at that call: [+8] count, [+0xC] array of sounds,
+ * [+0x34] "every n-th call". A sound: [+4] sample ([+0x10] its name), [+0xC]
+ * fade level, [+0x10] fade per second, [+0x14] fading out, [+0x2C] handle,
+ * [+0x38] flags (2: looping), [+0x3C] its DirectSound buffer. */
+#define SM_RETURN      0x0006936Du
+#define SM_LAST_TICK   0x007CFD2Cu
+#define SM_TICK_PTR    0x00616DC4u
+
+static struct { uint32_t handle; uint64_t since, fading_since; char name[64]; int loop, seen; } s_watch[64];
+
+static void sound_manager_time(void)
+{
+    static int on = -1;
+    static LARGE_INTEGER last, freq;
+    static double carry;
+    LARGE_INTEGER now;
+    uint32_t tick;
+
+    if (on < 0) {
+        const char *e = getenv("BTVS_SOUND_FADES");
+        on = !(e && *e == '0');
+        QueryPerformanceFrequency(&freq);
+        if (!on) dlog("BTVS_SOUND_FADES=0: the game's sound fades get no time (as before the fix)");
+    }
+    if (!on) return;
+    QueryPerformanceCounter(&now);
+    tick = MEM32(MEM32(SM_TICK_PTR));
+    if (last.QuadPart && MEM32(SM_LAST_TICK)) {
+        double ms = (double)(now.QuadPart - last.QuadPart) * 1000.0 / (double)freq.QuadPart + carry;
+        uint32_t whole;
+        if (ms > 2000.0) ms = 2000.0;               /* a stall is not two seconds of fade */
+        whole = (uint32_t)ms;
+        carry = ms - (double)whole;
+        MEM32(SM_LAST_TICK) = tick - whole;         /* the game computes tick - last */
+    }
+    last = now;
+}
+
+/* BTVS_AUDIO_LOG: every loop and every fading sound in the game's list, from
+ * the frame it appears to the frame it is gone. */
+static void trace_game_sounds(uint32_t mgr)
+{
+    static uint64_t last;
+    static uint32_t calls;
+    uint32_t n = MEM32(mgr + 8), arr = MEM32(mgr + 0xC), i;
+    uint64_t now = GetTickCount64();
+    int k, loops = 0, fading = 0;
+
+    for (k = 0; k < 64; k++) s_watch[k].seen = 0;
+    for (i = 0; i < n && i < 256 && arr; i++) {
+        uint32_t s = MEM32(arr + i * 4), smp, name, h;
+        int loop, fade, free_k = -1;
+        if (!s) continue;
+        loop = (MEM8(s + 0x38) & 2) != 0; fade = MEM8(s + 0x14) != 0;
+        loops += loop; fading += fade;
+        if (!loop && !fade) continue;
+        h = MEM32(s + 0x2C);
+        for (k = 0; k < 64; k++) {
+            if (s_watch[k].handle == h) break;
+            if (!s_watch[k].handle && free_k < 0) free_k = k;
+        }
+        if (k == 64) {
+            if (free_k < 0) continue;
+            k = free_k;
+            memset(&s_watch[k], 0, sizeof s_watch[k]);
+            s_watch[k].handle = h; s_watch[k].since = now; s_watch[k].loop = loop;
+            smp = MEM32(s + 4); name = smp ? MEM32(smp + 0x10) : 0;
+            strncpy_s(s_watch[k].name, sizeof s_watch[k].name, name ? (const char *)XBOX_PTR(name) : "?", _TRUNCATE);
+            if (loop)
+                dlog("game: loop %X starts: %s (volume %.0f, fade-out time %.2f s, buffer #%d)", h, s_watch[k].name, memf(s + 0x20), memf(s + 0x18),
+                     MEM32(s + 0x3C) ? voice_of(MEM32(s + 0x3C), MAGIC_BUFFER) : -1);
+        }
+        s_watch[k].seen = 1;
+        if (fade && !s_watch[k].fading_since) {
+            s_watch[k].fading_since = now;
+            dlog("game: %s %X is told to fade out: %s (level %.3f, %.3f a second)", loop ? "loop" : "sound", h,
+                 s_watch[k].name, memf(s + 0xC), memf(s + 0x10));
+        }
+    }
+    for (k = 0; k < 64; k++) {
+        if (!s_watch[k].handle || s_watch[k].seen) continue;
+        if (s_watch[k].fading_since)
+            dlog("game: %s %X ended %.2f s after it was told to fade out: %s", s_watch[k].loop ? "loop" : "sound",
+                 s_watch[k].handle, (double)(now - s_watch[k].fading_since) / 1000.0, s_watch[k].name);
+        else if (s_watch[k].loop)
+            dlog("game: loop %X ended after %.2f s (stopped at once): %s", s_watch[k].handle,
+                 (double)(now - s_watch[k].since) / 1000.0, s_watch[k].name);
+        s_watch[k].handle = 0;
+    }
+    calls++;
+    if (now - last >= 5000) {
+        int stuck = 0;
+        for (k = 0; k < 64; k++)
+            if (s_watch[k].handle && s_watch[k].fading_since && now - s_watch[k].fading_since > 3000) {
+                stuck++;
+                dlog("game: STILL SOUNDING %.1f s after it was told to fade out: %s %X %s",
+                     (double)(now - s_watch[k].fading_since) / 1000.0, s_watch[k].loop ? "loop" : "sound",
+                     s_watch[k].handle, s_watch[k].name);
+            }
+        dlog("game sounds: %u in the list, %d loops, %d fading (%d of them for more than 3 s); %u updates in 5 s, "
+             "every %u. one works; the game's tick is %u", n, loops, fading, stuck, calls, MEM32(mgr + 0x34),
+             MEM32(MEM32(SM_TICK_PTR)));
+        last = now; calls = 0;
+    }
+}
+
+/* (testing) BTVS_TEST_SOUND_FADE=<seconds>[:<fade seconds>]: that long after
+ * the first sound update, the first looping sound in the game's list is
+ * marked exactly as TSoundManager::Stop(handle, fade) marks it (0x695C3:
+ * fade time, level 1, rate = [0x618C70] / time, "fading out"). The game's own
+ * update then has to end it. Off unless set. */
+static void test_sound_fade(uint32_t mgr)
+{
+    static int state = -1;
+    static double at, fade_s = 1.0;
+    static uint64_t t0;
+    uint32_t n, arr, i;
+
+    if (state < 0) {
+        const char *e = getenv("BTVS_TEST_SOUND_FADE"), *c;
+        state = e && *e ? 1 : 0;
+        if (state) {
+            at = atof(e);
+            if ((c = strchr(e, ':')) != NULL && atof(c + 1) > 0.0) fade_s = atof(c + 1);
+        }
+    }
+    if (state != 1) return;
+    if (!t0) {
+        if (MEM32(mgr + 8) == 0) return;            /* count from the first frame with sounds */
+        t0 = GetTickCount64();
+    }
+    if ((double)(GetTickCount64() - t0) < at * 1000.0) return;
+    n = MEM32(mgr + 8); arr = MEM32(mgr + 0xC);
+    for (i = 0; i < n && i < 256 && arr; i++) {
+        uint32_t s = MEM32(arr + i * 4), smp, name;
+        float f;
+        if (!s || !(MEM8(s + 0x38) & 2) || MEM8(s + 0x14) || !MEM32(s + 0x3C)) continue;
+        smp = MEM32(s + 4); name = smp ? MEM32(smp + 0x10) : 0;
+        f = (float)fade_s;            memcpy((void *)XBOX_PTR(s + 0x18), &f, 4);
+        f = 1.0f;                     memcpy((void *)XBOX_PTR(s + 0x0C), &f, 4);
+        f = memf(0x00618C70u) / (float)fade_s; memcpy((void *)XBOX_PTR(s + 0x10), &f, 4);
+        MEM8(s + 0x14) = 1;
+        dlog("BTVS_TEST_SOUND_FADE: loop %X (%s, buffer #%d) marked as the game's Stop with a %.2f s fade marks it "
+             "(rate %.3f a second)", MEM32(s + 0x2C), name ? (const char *)XBOX_PTR(name) : "?",
+             voice_of(MEM32(s + 0x3C), MAGIC_BUFFER), fade_s, f);
+        state = 2;
+        return;
+    }
+}
+
+HOOK(DirectSoundDoWork_005A7835)
+{
+    if (MEM32(g_esp) == SM_RETURN && g_esi) {
+        test_sound_fade(g_esi);
+        if (s_trace > 0) trace_game_sounds(g_esi);
+        sound_manager_time();
+    }
+    ret_stdcall(DS_OK, 0);
+}
 
 /* HRESULT DownloadEffectsImage(pDS, pvImage, dwSize, pImageLoc, ppImageDesc)
  * dsstdfx.bin is DSP microcode for the console's effects processor (reverb
@@ -353,7 +528,26 @@ HOOK(IDirectSoundBuffer_SetBufferData_005A8837)
 {
     int v = voice_of(arg(0), MAGIC_BUFFER);
     uint32_t data = arg(1), bytes = arg(2);
-    if (s_trace && v >= 0) dlog("ds   #%d SetBufferData %08X %u bytes", v, data, bytes);
+    if (s_trace > 0 && v >= 0) {
+        /* The sample's file name, if the game keeps the pak's layout in
+         * memory: a path string just before the RIFF the data sits in. */
+        char name[80] = "";
+        if (data > 0x10400) {
+            const uint8_t *p = (const uint8_t *)XBOX_PTR(data);
+            int back, e, b;
+            for (back = 8; back < 256; back++)
+                if (!memcmp(p - back, "RIFF", 4)) break;
+            if (back < 256) {
+                e = back;
+                while (e - back < 16 && p[-e - 1] == 0) e++;
+                b = e;
+                while (b - e < 70 && p[-b - 1] >= 32 && p[-b - 1] < 127) b++;
+                if (b - e >= 4) { memcpy(name, p - b, (size_t)(b - e)); name[b - e] = 0; }
+            }
+        }
+        dlog("ds   #%d SetBufferData %08X %u bytes %s", v, data, bytes, name);
+        s_vol_traced[v & 511] = 1;
+    }
     if (v >= 0) {
         if (!data || !bytes) {
             btvs_audio_voice_data(v, NULL, 0);
@@ -412,6 +606,14 @@ HOOK(IDirectSoundBuffer_GetCurrentPosition_005A780B)
 HOOK(IDirectSoundBuffer_SetVolume_005A777B)
 {
     int v = voice_of(arg(0), MAGIC_BUFFER);
+    if (s_trace > 0 && v >= 0) {
+        /* volume moves of more than 8 dB (a loop faded in or out by the game) */
+        int32_t mb = (int32_t)arg(1), was = s_vol_traced[v & 511];
+        if (was == 1 || mb - was > 800 || was - mb > 800) {
+            if (was != 1) dlog("ds   #%d SetVolume %d (was %d)", v, mb, was);
+            s_vol_traced[v & 511] = mb;
+        }
+    }
     if (v >= 0) btvs_audio_voice_volume(v, (int32_t)arg(1));
     ret_stdcall(DS_OK, 8);
 }
@@ -814,6 +1016,7 @@ void btvs_audio_reboot(void)
     memset(s_slot_used, 0, sizeof s_slot_used);
     memset(s_stream_max, 0, sizeof s_stream_max);
     memset(s_tr, 0, sizeof s_tr);
+    memset(s_watch, 0, sizeof s_watch);
     s_pool = s_device = s_fx_desc = 0;          /* the new run's heap owns that address again */
     s_lpos[0] = s_lpos[1] = s_lpos[2] = 0.0f;
     s_lfront[0] = 0.0f; s_lfront[1] = 0.0f; s_lfront[2] = 1.0f;

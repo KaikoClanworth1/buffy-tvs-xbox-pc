@@ -655,6 +655,18 @@ numbers are of 24d9881; the full audit is what these lists are cut from.
   scripted runs did not get past it). A run that takes or deals a hit should show
   `[INPUT] rumble p1 left N right N` in its `.err`: please tell Controls if it does not.
 
+**From Audio, 30 Nov:**
+
+- **Audio -> Graphics (runtime): the game's tick count never moves.** `KeTickCount` (kernel data + 0x20,
+  what the game's `GetTickCount` at 0x578AA9 reads) is written once at start and at an in-process restart;
+  the loop that advances it (`xbox_memory_layout.c`, about line 1016, in the NV2A thread) is not running in
+  this port. Measured: the same value in every sound update of a 300 s run. It froze every fade of the
+  game's sound manager (a sound stopped with a fade played on for ever; a player reported it). Audio now
+  gives the sound manager its own time (`docs/audio.md`, "A sound the game fades out never stopped"), so
+  sound no longer needs this, but **every other `GetTickCount` user in the game is still frozen**. Asked:
+  advance it about once a millisecond from a thread that does run (and say so, so Audio can check its
+  correction still gives the right time; it computes "tick minus real elapsed", which stays right).
+
 **From Audio, 21 Nov (found while checking sound in the first level; details in `docs/audio.md`):**
 
 *The hitch and movie-decoder items were measured while the game had one CPU. On `a70227f` and later

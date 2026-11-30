@@ -587,6 +587,58 @@ four restarts in a row. **Seen on the way, not part of this**: with master at 10
 1442 samples in `aud_rb1` during loud moments in the cemetery and the high school (speech, music
 and effects together; the owner plays at master 70, where it does not).
 
+## A sound the game fades out never stopped (2026-11-30, a player's report)
+
+A player (v0.0.1): the sound effect of a character sent flying "gets stuck and keeps playing
+constantly". The owner's "some audio keeps repeating when fighting" (21 Nov) is taken to be the same.
+
+**Cause: the game's clock for sound fades stood still.** `TSoundManager::Stop(handle, fade time)`
+(0x695A0) does not stop a sound that has a fade-out time: it marks it as fading (level 1, a rate
+per second, a flag). `TSoundManager::UpdateStatus` (0x69350), once a frame, takes the time since
+its last call from `GetTickCount`, moves every sound's fade level by it and ends a fading sound
+when the level reaches zero. `GetTickCount` reads the kernel's tick count, and in the port that
+number never changes (measured: the same value in every update of a 300 s run; the runtime writes
+it at start and its updating thread is not running here). So the time was always zero, no fade
+ever moved, and **a sound stopped with a fade went on: a one-shot to its end, a loop for ever**
+(until the level ended or the game killed it for another reason). Fade-ins and volume ramps of
+this manager were frozen the same way.
+
+**Fix** (`btvs_audio_dsound.c`, `sound_manager_time`): `DirectSoundDoWork` is ours and is the first
+thing `UpdateStatus` calls, just before it reads the clock. It sets the manager's "last tick"
+(0x7CFD2C) back by the real time since the last update, so the game computes the right time
+itself. Only the sound manager sees it. `BTVS_SOUND_FADES=0` turns it off (to compare). The frozen
+tick itself is the runtime's and is in `docs/AREAS.md` for Graphics: anything else in the game
+that waits on `GetTickCount` is still frozen.
+
+**Checked** (muted, hidden, cemetery). `BTVS_TEST_SOUND_FADE=20:1` marks the first looping sound in
+the game's list exactly as the game's `Stop` with a 1 s fade marks it; the game's own update has
+to do the rest:
+
+| | Fix off (`BTVS_SOUND_FADES=0`, as before) | Fix on |
+|---|---|---|
+| The loop after it was told to fade out | still sounding 77 s later, at the end of the run (15 `STILL SOUNDING` lines) | volume stepped down from -21 dB to -80 dB and the game stopped it after 2.8 s |
+
+The fade takes about three times its nominal second because the game works on every third update
+and counts only that update's time; that is its own arithmetic and was left alone.
+
+```bash
+bash port/tools/run.sh aud_fade_off 120 BTVS_SOUND_FADES=0 BTVS_TEST_SOUND_FADE=20:1 BTVS_SKIP_MOVIES=1 BTVS_MAP=m03_cemetery_1 BTVS_AUDIO_LOG=1
+bash port/tools/run.sh aud_fade_on  240                    BTVS_TEST_SOUND_FADE=20:1 BTVS_SKIP_MOVIES=1 BTVS_MAP=m03_cemetery_1 BTVS_AUDIO_LOG=1
+grep "told to fade\|after it was told\|STILL SOUNDING" port/runs/aud_fade_on.err
+```
+
+With `BTVS_AUDIO_LOG=1` the log now follows the game's own sound list: `game: loop <handle> starts:
+<sample name>`, `... is told to fade out`, `... ended N s after it was told to fade out`, and
+`STILL SOUNDING` every 5 s for anything that has been fading for more than 3 s.
+
+**Not shown: the player's exact sound.** Six scripted cemetery fights (about 25 minutes of play in
+all, attacks, kicks and jumps by pad script) never made the game ask for a fade-out, and no
+character was sent flying in them, so **which sample it is, is not known** and the real event was
+not reproduced. What is known: the fault needs a looping sound that the game stops with a fade,
+and it hits every such sound alike (ambience, weapons, character loops). Candidates by name only:
+the spin-fall and toss reactions of every character play sounds through the script function
+`SoundPlay` (0x166660), and `reaper_swish_lp` is a weapon loop. Nobody has heard the fix.
+
 ## Still to do
 
 1. An unloaded run at normal priority (or the owner listening): movies, menu music and a level
