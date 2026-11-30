@@ -275,7 +275,8 @@ HOOK(IDirectSound_EnableHeadphones_005A7E50)    { ret_stdcall(DS_OK, 8); }
 #define SM_LAST_TICK   0x007CFD2Cu
 #define SM_TICK_PTR    0x00616DC4u
 
-static struct { uint32_t handle; uint64_t since, fading_since; char name[64]; int loop, seen; } s_watch[64];
+static struct { uint32_t handle; uint64_t since, fading_since, warned; char name[64]; int loop, seen; } s_watch[64];
+#define TLOG(...) do { if (s_trace > 0) dlog(__VA_ARGS__); } while (0)
 
 static void sound_manager_time(void)
 {
@@ -305,11 +306,12 @@ static void sound_manager_time(void)
     last = now;
 }
 
-/* BTVS_AUDIO_LOG: every loop and every fading sound in the game's list, from
- * the frame it appears to the frame it is gone. */
+/* Every loop and every fading sound in the game's list is followed from the
+ * frame it appears to the frame it is gone: in full with BTVS_AUDIO_LOG, and
+ * always for the two warnings at the end. */
 static void trace_game_sounds(uint32_t mgr)
 {
-    static uint64_t last;
+    static uint64_t last, last_check;
     static uint32_t calls;
     uint32_t n = MEM32(mgr + 8), arr = MEM32(mgr + 0xC), i;
     uint64_t now = GetTickCount64();
@@ -336,37 +338,70 @@ static void trace_game_sounds(uint32_t mgr)
             smp = MEM32(s + 4); name = smp ? MEM32(smp + 0x10) : 0;
             strncpy_s(s_watch[k].name, sizeof s_watch[k].name, name ? (const char *)XBOX_PTR(name) : "?", _TRUNCATE);
             if (loop)
-                dlog("game: loop %X starts: %s (volume %.0f, fade-out time %.2f s, buffer #%d)", h, s_watch[k].name, memf(s + 0x20), memf(s + 0x18),
+                TLOG("game: loop %X starts: %s (volume %.0f, fade-out time %.2f s, buffer #%d)", h, s_watch[k].name, memf(s + 0x20), memf(s + 0x18),
                      MEM32(s + 0x3C) ? voice_of(MEM32(s + 0x3C), MAGIC_BUFFER) : -1);
         }
         s_watch[k].seen = 1;
         if (fade && !s_watch[k].fading_since) {
             s_watch[k].fading_since = now;
-            dlog("game: %s %X is told to fade out: %s (level %.3f, %.3f a second)", loop ? "loop" : "sound", h,
+            TLOG("game: %s %X is told to fade out: %s (level %.3f, %.3f a second)", loop ? "loop" : "sound", h,
                  s_watch[k].name, memf(s + 0xC), memf(s + 0x10));
         }
     }
     for (k = 0; k < 64; k++) {
         if (!s_watch[k].handle || s_watch[k].seen) continue;
         if (s_watch[k].fading_since)
-            dlog("game: %s %X ended %.2f s after it was told to fade out: %s", s_watch[k].loop ? "loop" : "sound",
+            TLOG("game: %s %X ended %.2f s after it was told to fade out: %s", s_watch[k].loop ? "loop" : "sound",
                  s_watch[k].handle, (double)(now - s_watch[k].fading_since) / 1000.0, s_watch[k].name);
         else if (s_watch[k].loop)
-            dlog("game: loop %X ended after %.2f s (stopped at once): %s", s_watch[k].handle,
+            TLOG("game: loop %X ended after %.2f s (stopped at once): %s", s_watch[k].handle,
                  (double)(now - s_watch[k].since) / 1000.0, s_watch[k].name);
         s_watch[k].handle = 0;
     }
     calls++;
-    if (now - last >= 5000) {
+    /* Always, whatever the log switch: a player's log must name a sound that
+     * will not end. (1) A sound still in the game's list more than 10 s after
+     * the game told it to fade out. (2) Eight or more copies of one sample
+     * alive at once (the same sound started again and again). Each at most
+     * once in 30 s. */
+    if (now - last_check >= 1000) {
+        static uint64_t piled_at;
+        uint32_t j, worst = 0, worst_smp = 0;
+        last_check = now;
+        for (k = 0; k < 64; k++)
+            if (s_watch[k].handle && s_watch[k].fading_since && now - s_watch[k].fading_since > 10000 &&
+                (!s_watch[k].warned || now - s_watch[k].warned > 30000)) {
+                s_watch[k].warned = now;
+                dlog("a sound will not end: %s %s (handle %X) is still playing %.0f s after the game told it to fade out",
+                     s_watch[k].loop ? "the loop" : "the sound", s_watch[k].name, s_watch[k].handle,
+                     (double)(now - s_watch[k].fading_since) / 1000.0);
+            }
+        for (i = 0; i < n && i < 256 && arr; i++) {
+            uint32_t a = MEM32(arr + i * 4), smp = a ? MEM32(a + 4) : 0, c = 0;
+            if (!smp) continue;
+            for (j = 0; j < n && j < 256; j++) {
+                uint32_t b = MEM32(arr + j * 4);
+                if (b && MEM32(b + 4) == smp && MEM32(b + 0x3C)) c++;
+            }
+            if (c > worst) { worst = c; worst_smp = smp; }
+        }
+        if (worst >= 8 && (!piled_at || now - piled_at > 30000)) {
+            uint32_t name = MEM32(worst_smp + 0x10);
+            piled_at = now;
+            dlog("a sound is piling up: %u copies of %s are playing at once (%u sounds in the game's list)", worst,
+                 name ? (const char *)XBOX_PTR(name) : "?", n);
+        }
+    }
+    if (s_trace > 0 && now - last >= 5000) {
         int stuck = 0;
         for (k = 0; k < 64; k++)
             if (s_watch[k].handle && s_watch[k].fading_since && now - s_watch[k].fading_since > 3000) {
                 stuck++;
-                dlog("game: STILL SOUNDING %.1f s after it was told to fade out: %s %X %s",
+                TLOG("game: STILL SOUNDING %.1f s after it was told to fade out: %s %X %s",
                      (double)(now - s_watch[k].fading_since) / 1000.0, s_watch[k].loop ? "loop" : "sound",
                      s_watch[k].handle, s_watch[k].name);
             }
-        dlog("game sounds: %u in the list, %d loops, %d fading (%d of them for more than 3 s); %u updates in 5 s, "
+        TLOG("game sounds: %u in the list, %d loops, %d fading (%d of them for more than 3 s); %u updates in 5 s, "
              "every %u. one works; the game's tick is %u", n, loops, fading, stuck, calls, MEM32(mgr + 0x34),
              MEM32(MEM32(SM_TICK_PTR)));
         last = now; calls = 0;
@@ -421,7 +456,7 @@ HOOK(DirectSoundDoWork_005A7835)
 {
     if (MEM32(g_esp) == SM_RETURN && g_esi) {
         test_sound_fade(g_esi);
-        if (s_trace > 0) trace_game_sounds(g_esi);
+        trace_game_sounds(g_esi);
         sound_manager_time();
     }
     ret_stdcall(DS_OK, 0);

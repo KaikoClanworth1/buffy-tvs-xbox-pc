@@ -416,6 +416,9 @@ static void resampler_init(void)
     }
 }
 
+static int      s_limiter = 1;      /* BTVS_AUDIO_LIMITER=0 turns it off */
+static float    s_lim_gain = 1.0f;
+static uint64_t s_over, s_limited;   /* samples over full scale before the limiter; frames it was turning down */
 static volatile LONG s_duck;         /* 1: the mix fades to silence and stays there */
 static float s_duck_gain = 1.0f;
 
@@ -572,6 +575,40 @@ static void mix_period(int16_t *out, int frames)
                 g += d;
             }
             s_duck_gain = to;
+        }
+    }
+    /* Limiter. The game sends its effects at full level, and a fight with
+     * speech and music on top goes over full scale; cut off flat that is a
+     * harsh crackle. The whole mix is turned down just enough instead (within
+     * a millisecond) and let back up slowly (about 10 dB a second). */
+    if (s_limiter) {
+        float pk = 0.0f, need, g = s_lim_gain, to;
+        const float lim = 32768.0f * 0.98f;
+        for (i = 0; i < frames * 2; i++) {
+            float m = fabsf(acc[i]);
+            if (m > pk) pk = m;
+            if (m > 32767.0f) s_over++;
+        }
+        need = pk > lim ? lim / pk : 1.0f;
+        to = g * 1.012f;
+        if (to > 1.0f) to = 1.0f;
+        if (to > need) to = need;
+        if (g != 1.0f || to != 1.0f) {
+            int ramp = frames;                       /* up over the period */
+            float d;
+            if (to < g) {                            /* down within 1 ms, and before the first sample that needs it */
+                ramp = 48;
+                for (i = 0; i < 48 * 2 && i < frames * 2; i++)
+                    if (fabsf(acc[i]) * g > lim) { ramp = i / 2; break; }
+                if (ramp < 1) ramp = 1;
+            }
+            d = (to - g) / (float)ramp;
+            for (i = 0; i < frames; i++) {
+                if (i < ramp) g += d; else g = to;
+                acc[i * 2] *= g; acc[i * 2 + 1] *= g;
+            }
+            s_limited += (uint64_t)frames;
+            s_lim_gain = to;
         }
     }
     for (i = 0; i < frames * 2; i++) {
@@ -737,14 +774,14 @@ static DWORD WINAPI mixer_thread(LPVOID arg)
                                                  s_clipped != r_clip || s_stalled != r_stall)) {
                             alog("device: +%llu times the queue ran empty, +%llu XAudio2 glitches, "
                                  "+%llu ms dropped (device not taking data), +%llu clipped samples "
-                                 "(totals %llu / %llu / %llu ms / %llu)",
+                                 "(totals %llu / %llu / %llu ms / %llu); limiter at work %.1f s so far",
                                  (unsigned long long)(s_underruns - r_under),
                                  (unsigned long long)(s_glitches - r_glitch),
                                  (unsigned long long)((s_stalled - r_stall) * 1000 / BTVS_AUDIO_RATE),
                                  (unsigned long long)(s_clipped - r_clip),
                                  (unsigned long long)s_underruns, (unsigned long long)s_glitches,
                                  (unsigned long long)(s_stalled * 1000 / BTVS_AUDIO_RATE),
-                                 (unsigned long long)s_clipped);
+                                 (unsigned long long)s_clipped, (double)s_limited / BTVS_AUDIO_RATE);
                             r_under = s_underruns; r_glitch = s_glitches;
                             r_clip = s_clipped; r_stall = s_stalled; r_at = t;
                         }
@@ -792,6 +829,17 @@ static DWORD WINAPI mixer_thread(LPVOID arg)
                 if (device_open()) { started = 0; continue; }
                 retry_at = t + 2.0;
             }
+            {   /* no device: the same news, as far as it exists without one */
+                static uint64_t m_clip, m_lim;
+                static double m_at;
+                if (t - m_at >= 30.0 && (s_clipped != m_clip || s_limited != m_lim)) {
+                    alog("mix (no device): the limiter was at work for +%.1f s, +%llu clipped samples "
+                         "(totals %.1f s / %llu; %llu samples over full scale before the limiter)",
+                         (double)(s_limited - m_lim) / BTVS_AUDIO_RATE, (unsigned long long)(s_clipped - m_clip),
+                         (double)s_limited / BTVS_AUDIO_RATE, (unsigned long long)s_clipped, (unsigned long long)s_over);
+                    m_clip = s_clipped; m_lim = s_limited; m_at = t;
+                }
+            }
             WaitForSingleObject(s_wake, 5);
         }
     }
@@ -811,6 +859,7 @@ int btvs_audio_init(int flags)
     s_offline = (flags & BTVS_AUDIO_OFFLINE) != 0;
     e = getenv("BTVS_MUTE");      s_muted = e && *e && *e != '0';
     e = getenv("BTVS_AUDIO_LOG"); s_log = e && *e && *e != '0';
+    e = getenv("BTVS_AUDIO_LIMITER"); s_limiter = !(e && *e == '0');
     e = getenv("BTVS_AUDIO_DUMP");
     if (e && *e) {
         /* The game restarts itself to load a level (a new process each time):
@@ -848,6 +897,10 @@ void btvs_audio_shutdown(void)
 {
     int i;
     if (!s_inited) return;
+    if (!s_offline)
+        alog("mix: %.1f s in all, peak %.2f of full scale; the limiter turned it down for %.1f s (%llu samples were over "
+             "full scale before it); %llu samples clipped", (double)s_clock / BTVS_AUDIO_RATE, s_peak,
+             (double)s_limited / BTVS_AUDIO_RATE, (unsigned long long)s_over, (unsigned long long)s_clipped);
     if (s_thread) {
         InterlockedExchange(&s_stop, 1);
         SetEvent(s_wake);

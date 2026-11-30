@@ -639,6 +639,45 @@ and it hits every such sound alike (ambience, weapons, character loops). Candida
 the spin-fall and toss reactions of every character play sounds through the script function
 `SoundPlay` (0x166660), and `reaper_swish_lp` is a weapon loop. Nobody has heard the fix.
 
+## After the player's log: a warning that names the sound, and a limiter (2026-11-30)
+
+The player's log of the stuck knock-back sound (build 76b5d42, before the fade fix) has no line
+per sound, so it does not name it. It does show the mix clipping in almost every 30 s of play at
+the default volumes (97,373 samples in 19 minutes, most in fights), with no empty device queue
+and no XAudio2 glitch.
+
+**The next log names the sound.** Whatever the log switch, the port now follows the game's own
+sound list and writes, at most once in 30 s each:
+
+- `a sound will not end: the loop <sample> (handle N) is still playing S s after the game told it
+  to fade out` (more than 10 s after);
+- `a sound is piling up: N copies of <sample> are playing at once` (eight or more of one sample).
+
+Checked: with the fade fix off and a forced fade (`BTVS_SOUND_FADES=0 BTVS_TEST_SOUND_FADE=20:1`,
+no `BTVS_AUDIO_LOG`) the first line came 10 s after the fade was asked and again 30 s later; with
+the fix on it did not come. The piling-up line has not been seen (nothing piled up in any run).
+
+**Limiter.** The game sends effects at full level; with speech and music on top a fight goes over
+full scale, and the mixer cut that off flat. The whole mix is now turned down just enough, within
+a millisecond, and let back up at about 10 dB a second (`BTVS_AUDIO_LIMITER=0` turns it off).
+The 30 s device line says how long it was at work; a muted run gets a `mix (no device)` line.
+
+| Same scripted cemetery fight, 238 s, all volumes 100 | Limiter off | Limiter on |
+|---|---|---|
+| Samples at full scale in the dump | 39,061 | 0 |
+| Flat tops of 3 or more samples (what crackles) | 1,004 | 0 |
+| Time the limiter was turning the mix down | - | 37 s |
+| Offline loud test (`btvs_audio_test scene`, 13 s) | 876 clipped, peak 1.35 | 0 clipped, peak 0.98 |
+
+(The two fights are not the same fight sample for sample; the counts are the point.)
+
+**Not known**: how the limiter sounds. It works for more than a third of a busy fight, so the
+level of everything dips while it does; nobody has heard whether that is noticeable. If it is,
+the better answer is a lower level for effects overall, which needs the console's own headroom
+settings looked up, not guessed. **Not done**: the player's two spots (the second Spanish Mission
+level, the high-school fight) were not reached; a scripted high-school run stayed quiet (7
+samples at full scale) and never made the game ask for a fade-out either.
+
 ## Still to do
 
 1. An unloaded run at normal priority (or the owner listening): movies, menu music and a level
