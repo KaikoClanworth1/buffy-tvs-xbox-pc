@@ -190,6 +190,7 @@ static void fs_quit(void)
 static void fs_frame(double t)
 {
     static double last, tex0, sh0, cpu0;
+    static DWORD cpu_tid;
     double cpu = thread_cpu_ms();
     static int started;
     static double every = 60.0;                  /* BTVS_FRAME_REPORT=<seconds>: how often the log gets the report */
@@ -202,6 +203,13 @@ static void fs_frame(double t)
             every = atof(getenv("BTVS_FRAME_REPORT"));
         if (e && *e && !fopen_s(&s_fs_file, e, "w") && s_fs_file)
             fprintf(s_fs_file, "seconds,frame_ms,game,showing,textures,shaders,limiter_overslept,port,limiter_ms,thread_cpu_ms\n");
+    }
+    if (cpu_tid != GetCurrentThreadId()) {
+        /* Another thread shows this frame than showed the last (the loading screen's frames come from a
+         * thread of their own): its work is counted from here, not as the difference between two threads'
+         * totals (which gave "most 561941.9 ms" in a player's log). */
+        cpu_tid = GetCurrentThreadId();
+        cpu0 = cpu;
     }
     if (last > 0.0) {
         ms = (t - last) * 1000.0;
@@ -348,6 +356,7 @@ void D3DDevice_Swap_00595DB0(void)
     {
         extern void btvs_reboot_test_frame(double seconds);    /* btvs_boot_restart.c (testing) */
         btvs_reboot_test_frame(t0);
+        { extern void btvs_test_place_frame(double seconds); btvs_test_place_frame(t0); }
     }
     btvs_native_overlay();         /* Menu's and Logs' text and rectangles: part of the frame */
     btvs_shot_frame();

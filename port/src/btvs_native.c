@@ -381,9 +381,29 @@ static void census(const NativeDraw *d, int ff)
                     const float *m = s_tm[2 + st];
                     last[st] = s_frame;
                     shown[st]++;
-                    fprintf(stderr, "[CENSUS] f%lu %.2fs texture matrix %d (%s draw): [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f]\n",
-                            s_frame, t, st, ff ? "fixed-function" : "program", m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7],
+                    fprintf(stderr, "[CENSUS] f%lu %.2fs texture matrix %d (%s draw, coordinates' format %X, address %X, texture %08X): [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f] [%.3f %.3f %.3f %.3f]\n",
+                            s_frame, t, st, ff ? "fixed-function" : "program", d->attr[9 + (s[28] & 3)].fmt,
+                            s[0] | s[1] << 4 | s[2] << 8, d->tex[st].res ? MEM32(d->tex[st].res + 0xC) : 0, m[0], m[1], m[2], m[3], m[4], m[5], m[6], m[7],
                             m[8], m[9], m[10], m[11], m[12], m[13], m[14], m[15]);
+                }
+            }
+            if ((s[21] & 0xFF) && st == 1 && ff) {      /* a two-stage laid-on pass (a moving light): its vertices, a few times */
+                static int dumped;
+                if (dumped < 6) {
+                    int a, v;
+                    dumped++;
+                    fprintf(stderr, "[CENSUS] f%lu light pass: constant mode %X, index buffer %08X, count %u\n", s_frame,
+                            MEM32(MEM32(D3D_PDEVICE) + 0x2018), d->index_va, d->count);
+                    for (a = 0; a < 16; a++)
+                        if (d->attr[a].va && ((d->attr[a].fmt >> 4) & 0xF))
+                            for (v = 0; v < 3; v++) {
+                                const float *f = (const float *)XBOX_PTR(d->attr[a].va + (uint32_t)v * d->attr[a].stride);
+                                if ((d->attr[a].fmt & 0xF) == 2)
+                                    fprintf(stderr, "[CENSUS]   attribute %d (format %X) vertex %d: %.3f %.3f %.3f\n", a, d->attr[a].fmt, v,
+                                            f[0], f[1], ((d->attr[a].fmt >> 4) & 0xF) > 2 ? f[2] : 0.0f);
+                                else if (!v)
+                                    fprintf(stderr, "[CENSUS]   attribute %d (format %X): %08X\n", a, d->attr[a].fmt, *(const uint32_t *)f);
+                            }
                 }
             }
             key[0] = (uint32_t)st | (uint32_t)ff << 8; key[1] = s[12]; key[2] = s[14]; key[3] = s[15]; key[4] = s[13];
@@ -668,6 +688,16 @@ static void native_draw(int path, uint32_t prim, uint32_t count, uint32_t index_
             memcpy(rs2, d.rs, sizeof rs2);
             rs2[59] = 0;                             /* no blending: the light map itself */
             d.rs = rs2;
+        }
+    }
+    {   /* (testing) BTVS_SKIP_LIGHT=1: without the passes that add a moving light to the world (blend
+         * source-alpha + one, depth equal): the difference to a normal frame is that light alone. */
+        static int skip = -1;
+        if (skip < 0)
+            skip = getenv("BTVS_SKIP_LIGHT") != NULL;
+        if (skip && ff && d.rs[59] && d.rs[63] == 1 && d.rs[57] == 0x202) {
+            ff_end();
+            return;
         }
     }
     native_viewport_consts();

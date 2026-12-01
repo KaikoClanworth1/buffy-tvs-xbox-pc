@@ -556,3 +556,52 @@ void btvs_reboot_test_frame(double seconds)
         }
     }
 }
+
+/* (testing) BTVS_TEST_PLACE_FILE=<file of "x y z" lines>: a tour. Once the
+ * level is up and no cut-scene runs, the player is put on the next point every
+ * BTVS_TEST_PLACE_EVERY seconds (default 4), each point twice: looking one
+ * way, then the other. With frame dumps this shows what is to be seen along a
+ * path nobody has to play -- a player's own path, from the positions in the
+ * log of a report. Called once a frame from the game's Swap. */
+int btvs_game_place(const float m[12], float health);
+int btvs_trail_in_cutscene(void);
+double btvs_trail_level_loaded_at(void);
+int xbox_RebootPossible(void);
+
+void btvs_test_place_frame(double seconds)
+{
+    static float pts[256][3];
+    static int n = -1, step;
+    static double every = 4.0, next;
+    if (n < 0) {
+        const char *f = getenv("BTVS_TEST_PLACE_FILE"), *e = getenv("BTVS_TEST_PLACE_EVERY");
+        FILE *in = NULL;
+        n = 0;
+        if (e && atof(e) > 0.5)
+            every = atof(e);
+        if (f && *f && !fopen_s(&in, f, "r") && in) {
+            while (n < 256 && fscanf_s(in, "%f %f %f", &pts[n][0], &pts[n][1], &pts[n][2]) == 3)
+                n++;
+            fclose(in);
+            btvs_log("boot", "BTVS_TEST_PLACE_FILE: %d points, one every %.1f s (each from two sides)", n, every);
+        }
+    }
+    if (!n || step >= n * 2 || btvs_trail_level_loaded_at() <= 0.0 || btvs_trail_in_cutscene())
+        return;
+    if (g_xbox_reboot_inplace && !xbox_RebootPossible())      /* (the game's first thread only) */
+        return;
+    if (!next)
+        next = seconds + 3.0;
+    if (seconds < next)
+        return;
+    {
+        float m[12] = { 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0 };
+        const float *p = pts[step / 2];
+        if (step & 1) { m[0] = -1.0f; m[8] = -1.0f; }         /* turned half round about the up axis */
+        m[9] = p[0]; m[10] = p[1]; m[11] = p[2];
+        if (btvs_game_place(m, 1000.0f))
+            btvs_log("boot", "BTVS_TEST_PLACE: point %d of %d, side %d: %.1f %.1f %.1f", step / 2 + 1, n, step & 1, p[0], p[1], p[2]);
+        step++;
+        next = seconds + every;
+    }
+}

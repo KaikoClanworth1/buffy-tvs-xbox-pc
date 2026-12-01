@@ -364,6 +364,57 @@ objects jumping after a hitch. The fix is the long frame, not the flame.
 against the console (which object it is on was not found in the frames: no visible difference before /
 after); whether fixed-function draws anywhere rely on fog (that path draws without fog, as before).
 
+## The mirror, and what else needed culling and fog
+
+A player's report (v0.0.1, 24 Nov): some effects do not look right, "the torch's light or the reflection
+in the mirror". The player's log gave the levels (the Spanish mission, the first of the high school) and
+a position every five seconds.
+
+**The mirror: fixed.** The washroom mirror in the high school showed the back of a wall, not the room.
+The game draws a mirror as the room itself, mirrored through the glass (`L_GenerateReflectionMatrix`,
+`TPortalize::GetReflectionPortalStatus`), and relies on back-face culling: the mirrored copy of the wall
+the mirror hangs on lies exactly in the mirror, facing away. The renderer drew **everything two-sided**
+(`GPU_CULL_NONE` for every draw, since the first frame it ever drew), so that wall covered the reflection.
+`nstate_apply` now follows `D3DRS_CULLMODE` (0 none, 0x900 clockwise, 0x901 counter-clockwise; both are
+used). Before / after: `0030_mirror_highschool_before_no_culling.png`, `..._after_culling.png`, five views
+in `..._before_after_five_views.png`. The player's shadow on the washroom floor is also there only with
+culling on (the shadow volumes count front faces up and back faces down).
+
+**Fog in the fixed-function path: added.** The Spanish mission turns linear table fog on for some
+fixed-function draws (the ones with a reflection-vector stage); `nvs_fixed` wrote "no fog" for every
+vertex. It now makes the factor from the distance to the eye, with the same constants as the program
+path. Nothing in the frames I have shows a visible change from it.
+
+**The torch's light: not found.** What was checked: the moving-light pass (two attenuation textures laid
+on by the vertices' positions through texture matrices, added with depth-equal) gets positions as its
+coordinates and the matrices the game set; and the port's texture-matrix rules were compared with the
+game's own D3D library by reading `D3D::LazySetTextureTransform` -- they are the same (a 1 after the last
+coordinate the vertex has, the input count from the vertex format or 3 for generated coordinates).
+Skipping that pass changed nothing at the place the player made their report (the start of the mission's
+second part, by a gate with lanterns), so whatever was wrong there is not that pass. Culling may or may
+not be what the player saw of it: a light added over what is there used to light both sides of a wall.
+Without a picture from the player, or the place and what is wrong with it, I cannot say more.
+
+**How the places were reached:** `BTVS_TEST_PLACE_FILE=<file of "x y z" lines>` puts the player on each
+point in turn, looking both ways (the game's own teleport, through Logs' `btvs_game_place`), every
+`BTVS_TEST_PLACE_EVERY` seconds; the points came from the positions in the player's log. With
+`BTVS_BREAK=L_GenerateReflectionMatrix_0003A870` the log says at which point a mirror is drawn. Other
+aids added: `BTVS_SKIP_LIGHT=1` (no moving-light pass), `BUFFY_NATIVE_NO_CULL=1`, `BUFFY_NATIVE_CULL_FLIP=1`,
+`BUFFY_NATIVE_NO_FF_FOG=1`, and the census prints the light pass's vertices and each texture matrix's
+coordinate format.
+
+**Checked for regressions** (hidden runs, culling and fog on): level 1 with the inventory and the pause
+menu, the cemetery's opening, the high school's opening and washroom, 40 points of the Spanish mission's
+second part and 45 of its first (`0030_three_levels_after_culling_and_fog.png`,
+`0030_spanish_mission_2_tour_lanterns_after.png`): nothing missing or inside out. **Not checked:** every
+other level; a mirror other than this one; widescreen and the HUD's item models with culling on; frame
+times (culling can only draw less).
+
+Also from that log: the frame statistics' "most 561941.9 ms" for the game thread's work was the
+difference between two threads' totals (the loading screen's frames come from another thread); fixed in
+`fs_frame`. Not looked at yet: where the game thread's 8 to 9.5 ms a frame goes on that player's CPU, and
+the 650 to 930 ms frames at each level's start.
+
 ## One process for the session
 
 The owner, after playing the build with the session window: "When loading a new chaper/mission the

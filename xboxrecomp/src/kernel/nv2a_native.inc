@@ -458,7 +458,10 @@ static GpuShader *nvs_fixed(const uint32_t *tss, const NativeAttr *attr)
         else
             sb_add(&b, "    p.t%u = %s; }\n", st, count == 2 ? "float4(r.x, 0, 0, r.y)" : count == 3 ? "float4(r.xy, 0, r.z)" : "r");
     }
-    sb_add(&b, "  p.fog = float4(1, 0, 0, 1);\n  return p; }\n");
+    /* table fog by the distance from the eye (w): a fixed-function draw used to come out with no fog
+     * at all -- what the title fades into a fogged doorway or a misty hall stood out at full brightness */
+    sb_add(&b, nenv("BUFFY_NATIVE_NO_FF_FOG") ? "  p.fog = float4(1, 0, 0, 1);\n" : "  p.fog = float4(fogf(p.p.w), 0, 0, 1);\n");
+    sb_add(&b, "  return p; }\n");
     if (s_nfix_count >= (int)(sizeof s_nfix_vs / sizeof s_nfix_vs[0]))
         return s_nfix_count ? s_nfix_vs[0].vs : NULL;
     s_nfix_vs[s_nfix_count].key = key;
@@ -862,12 +865,32 @@ static void nstate_apply(const uint32_t *rs)
         }
     }
 
-    if (!rsn) {
-        GpuRasterDesc d;
-        memset(&d, 0, sizeof d);
-        d.cull = GPU_CULL_NONE;
-        d.depth_clip = 0;
-        rsn = gpu_raster_create(&d);
+    {
+        /* D3DRS_CULLMODE: which triangles are thrown away, by the way their
+         * corners run on screen (0 none, 0x900 clockwise, 0x901 counter-
+         * clockwise). Everything used to be drawn two-sided: right for most of
+         * a frame (the depth buffer hides the back faces), wrong where only
+         * culling tells the two sides apart -- a pass that is added over what
+         * is there (a light on the near side of a wall also lit its far side),
+         * a mirrored copy of the room (seen inside out).
+         * BUFFY_NATIVE_NO_CULL=1: none, as before; BUFFY_NATIVE_CULL_FLIP=1:
+         * the other way round (testing). */
+        static GpuRasterState *rsc[3];
+        uint32_t cm = rs[NRS_CULLMODE];
+        int k = cm == 0x900 ? 1 : cm == 0x901 ? 2 : 0;
+        if (nenv("BUFFY_NATIVE_NO_CULL"))
+            k = 0;
+        else if (k && nenv("BUFFY_NATIVE_CULL_FLIP"))
+            k = 3 - k;
+        if (!rsc[k]) {
+            GpuRasterDesc d;
+            memset(&d, 0, sizeof d);
+            d.cull = k == 1 ? GPU_CULL_FRONT : k == 2 ? GPU_CULL_BACK : GPU_CULL_NONE;   /* (front: clockwise) */
+            d.front_ccw = 0;
+            d.depth_clip = 0;
+            rsc[k] = gpu_raster_create(&d);
+        }
+        rsn = rsc[k];
     }
     gpu_set_raster(rsn);
     s_nb_rs = rsn;
@@ -2148,6 +2171,8 @@ static int nv2a_native_draw_one(const NativeDraw *d, GpuTexture *rt, GpuTexture 
             memcpy(&end, &d->rs[NRS_FOGEND], 4);
             memcpy(&dens, &d->rs[NRS_FOGDENSITY], 4);
             k[193][2] = d->rs[NRS_FOGENABLE] ? 1.0f : 0.0f;
+            if (mode == 0 && d->passthrough == 2)
+                k[193][2] = 0.0f;                             /* (vertex fog with no program to make it: none) */
             if (mode == 0) {                                  /* vertex fog: oFog is the factor */
                 k[193][3] = 9729.0f; k[194][0] = 1.0f; k[194][1] = 1.0f;
             } else if (mode == 1) {                                  /* EXP */
