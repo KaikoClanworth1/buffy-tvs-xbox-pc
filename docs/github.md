@@ -255,7 +255,7 @@ tools had not changed since v0.0.1, and `kit.ini`'s `Translate` id is the same).
 - Not tested: the **Update...** button and its Yes / No question in the window; an update with the game in
   another folder than the launcher that was opened, through the window; a second PC.
 - **RecompLauncher**: the port is listed there since the submission (`recomplauncher.com/game/buffy-tvs-xbox-pc`,
-  with official cover, backdrop and logo chosen by the site). Its catalogue showed 0.0.1 an hour after this
+  with a cover, backdrop and logo the site added; not looked at here). Its catalogue showed 0.0.1 an hour after this
   release; it reads GitHub releases by itself, so nothing was done by hand. The catalogue marks the v0.0.1
   file `scan: yellow`. Still nothing run in the RecompLauncher app.
 
