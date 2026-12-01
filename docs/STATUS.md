@@ -15,7 +15,7 @@ Written 22 Nov 2026, from the notes each area keeps in this folder. Those notes 
 | **7. Fullscreen, borderless, windowed** | 🔧 In. Switching between them hasn't been checked by hand. |
 | **8. Report a Problem** that records what the player did | ✅ In. Hidden runs only. |
 | **9. PC pages in the game's own menus** | ✅ Exit, Graphics, PC Audio, PC Controls, Memory, Report a Problem. Hidden runs only. |
-| **10. Easy install** from the player's disc image | 🔧 First release out (v0.0.1). Installing has only been tried on the developer's PC. |
+| **10. Easy install** from the player's disc image | 🔧 Two releases out (v0.0.2 is the newest). Installing and updating have only been tried on the developer's PC. |
 | **11. Memory view** | ✅ In. |
 
 ## What works
@@ -33,7 +33,8 @@ Written 22 Nov 2026, from the notes each area keeps in this folder. Those notes 
 
 - **No level has been played through**, and going from one level to the next by playing hasn't been done.
 - **Only the European (PAL) release** of the disc is supported. The North American disc is refused; it needs its own build.
-- **Updates** from the launcher have only been tried against a stand-in on the developer's PC: with one release there is nothing to update to yet.
+- **Updates** from the launcher: one real update, from v0.0.1 to v0.0.2, ran in a test on the developer's PC without the launcher's window (3 minutes 36 seconds; saved games and settings untouched; the updated game started). The window's **Update...** button has not been used on a real update.
+- **The fixes in v0.0.2** (a sound that never ended, clipping in loud fights, the washroom mirror, fog) were checked in muted test runs and from frame dumps only: nobody has heard or seen them. The player's stuck sound itself was not reproduced, and the torch-light fault from the same report was not found. The mirror fix (back-face culling) affects every level; four were looked at afterwards.
 - **One PC.** The install has run on the developer's PC only (Windows 11), never on Windows 10 or on a PC without developer tools installed. None of the programs is signed, so Windows may warn at the first start.
 - **Picture faults**: levels are dark at the game's default brightness (the game's own brightness setting cures it); menu and on-screen text is blocky at 4K; the faint sheen on characters and props doesn't shift as it should; the game's own screen captures aren't drawn; dark corners on the pause backdrop in widescreen; in cut-scenes a flame can show one wrong frame.
 - **Some physics objects jump about.** The cause hasn't been found.

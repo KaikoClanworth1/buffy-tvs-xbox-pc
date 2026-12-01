@@ -216,6 +216,7 @@ Every step that publishes something (5 to 8) needs the owner's go-ahead for that
 | Version | Date | Commit | File | SHA-256 |
 |---|---|---|---|---|
 | [v0.0.1](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.1) | 22 Nov 2026 | `76b5d42` (tag `v0.0.1`) | `Buffy-the-Vampire-Slayer-PC-v0.0.1-Windows-x64.zip`, 105,728,746 bytes | `5cbb112c84310e07ea5dfde0145809591f5b652477dcdf19b0fc9d43b5578ffd` |
+| [v0.0.2](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.2) | 1 Dec 2026 | `835d40d` (tag `v0.0.2`) | `Buffy-the-Vampire-Slayer-PC-v0.0.2-Windows-x64.zip`, 105,015,455 bytes | `ab7b3f73f2bba7fe5caabff54953290945d78a234edbab6fe50add8e871a5258` |
 
 **22 Nov 2026: the repository was made public and v0.0.1 published**, on the owner's go-ahead (relayed, then
 confirmed by the owner in the GitHub session: "Yes, go public"). The zip is Extras' (`docs/AREAS.md`, "The
@@ -225,6 +226,38 @@ equal to the `.sha256` file, to GitHub's `digest` and to Extras' record; `releas
 the address the updater asks (`api.github.com/.../releases?per_page=20`) answers without a sign-in with
 v0.0.1, not a draft, not a pre-release, both files and the digest. Right after the visibility change one
 push was refused with "Your repository is disabled" (403); a minute later it went through.
+
+**1 Dec 2026: v0.0.2 published** (fixes for the first player report: 2f21cad, 83fbed2, 3a09bad; `/` in the
+zip's entry names, d1b4545). The owner's go-ahead was relayed by the coordinator and given again in the
+GitHub session ("Yes, publish v0.0.2"); this session's permission check had refused the publish on the
+relayed word alone. Built and packaged by the GitHub area this time, in its own worktree, with Extras'
+frozen `btvs_translate.exe` and LLVM licence text (`BTVS_TRANSLATE_EXE`, `BTVS_LLVM_LICENSE`; the translate
+tools had not changed since v0.0.1, and `kit.ini`'s `Translate` id is the same).
+
+- Before publishing: `build.sh` green; hidden, muted runs of the build (boot: version 0.0.2, logo movie, exit
+  code 0; level 1 by `BTVS_MAP`: its opening cut-scene, exit code 0); `package.sh`'s check passed (278
+  files, no game data, no translated code); the zip unpacked outside the repository and installed from the
+  disc image into an empty folder (exit code 0, 13 min 44 s with four compilers at idle priority); the
+  installed game played hidden through its launcher (version 0.0.2, level 1, exit code 0).
+- After publishing, from downloads without a sign-in: HTTP 200, 105,015,455 bytes, SHA-256 equal to the
+  `.sha256` file and GitHub's digest; the zip tests clean; its launcher says 0.0.2; `releases/latest` leads
+  to v0.0.2. **The public v0.0.1 launcher's `--check-update` answers "version 0.0.2 is available (this is
+  0.0.1)"** with the zip's name, size, SHA-256 and the notes' first paragraph, exit code 0.
+- **The first real update**: the public v0.0.1 installed from the disc image, then `--update` from the
+  launcher **inside the game folder**: downloaded, checked, the game's code built again for the new exe
+  (translation reused, 46 files compiled), 3 min 36 s in all, exit code 0; `btvs_game.ok` has the new kit's
+  id; a marker file in `XboxData\HardDisk` and `btvs_settings.ini` (same SHA-256) untouched; the updated
+  game then played hidden (version 0.0.2, exit code 0).
+- A trap in that test, not a fault for players: a console `--install` does not write `launcher.ini`, so the
+  launcher in the **unzipped release folder** did not know where the game was; its `--update` replaced
+  only that folder ("game folder (none)") and said "Updated to version 0.0.2" in 14 s. The window's Install
+  writes `launcher.ini`. Put to Extras as a question (`docs/AREAS.md`).
+- Not tested: the **Update...** button and its Yes / No question in the window; an update with the game in
+  another folder than the launcher that was opened, through the window; a second PC.
+- **RecompLauncher**: the port is listed there since the submission (`recomplauncher.com/game/buffy-tvs-xbox-pc`,
+  with official cover, backdrop and logo chosen by the site). Its catalogue showed 0.0.1 an hour after this
+  release; it reads GitHub releases by itself, so nothing was done by hand. The catalogue marks the v0.0.1
+  file `scan: yellow`. Still nothing run in the RecompLauncher app.
 
 Noticed in the zip: its entries are named with backslashes (`Buffy the Vampire Slayer PC\Buffy
 Launcher.exe`). Windows' own unpacking handles that (Extras' test used it); other unpackers, RecompLauncher's

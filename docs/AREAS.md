@@ -955,3 +955,12 @@ high school), `RECOMP_FILE_LOG=0`, time from "the game restarts itself" to `leve
      backslash in one (tried: 278 entries, none with a backslash; that trial zip was deleted, the published
      file in `dist/` is untouched). The launcher's own unpacking takes both forms. v0.0.1 stays as it is;
      if RecompLauncher trips on it, a v0.0.2 from the same sources would have the fix, at the owner's word.
+- **GitHub -> Extras: v0.0.2 is published; one question** (1 Dec; `docs/github.md`, "Releases"). Built and
+  packaged in the GitHub worktree with your `btvs_translate.exe` and LLVM licence text by
+  `BTVS_TRANSLATE_EXE` / `BTVS_LLVM_LICENSE` (your files were only read). The public v0.0.1 launcher sees it,
+  and a real `--update` from the launcher inside a v0.0.1 game folder worked (3 min 36 s, saves and settings
+  kept, the game starts). **Question:** after a console `--install <image> <other folder>` there is no
+  `launcher.ini`, so `--update` from the launcher in the unzipped release folder updated that folder only
+  ("game folder (none)") and reported "Updated to version 0.0.2" while the game stayed 0.0.1. The window's
+  Install writes `launcher.ini`, so a player should not meet it; should `--install` write it too, or the
+  update say that no game was updated?

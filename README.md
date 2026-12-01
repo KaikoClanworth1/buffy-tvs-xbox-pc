@@ -76,7 +76,7 @@ All pictures are of this port running, taken by the game itself in test runs.
 
 **No build tools to install.** The game is built on your PC, and the compiler it needs comes inside the download.
 
-**Updates.** The launcher looks for a newer release when it opens and offers **Update…**; it asks before it downloads anything, and your saves and settings are kept. (Until a second release exists this has only been tried against a stand-in on the developer's PC.)
+**Updates.** The launcher looks for a newer release when it opens and offers **Update…**; it asks before it downloads anything, and your saves and settings are kept. An update builds the game again, which takes a few minutes. (Tried once for real, from version 0.0.1 to 0.0.2, in a test on the developer's PC without the launcher's window; nobody has pressed the button in the window on a real update yet.)
 
 Your disc image is only read, never changed. Your saves are kept in `XboxData\HardDisk` inside the game folder and your settings in `btvs_settings.ini`. Installing again leaves both alone. To uninstall, delete the game folder: nothing is written anywhere else on your PC.
 
