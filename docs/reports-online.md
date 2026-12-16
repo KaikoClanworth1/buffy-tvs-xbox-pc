@@ -1,6 +1,6 @@
 # Sending reports and suggestions to the developer (Kaiko's Ports)
 
-Since after v0.0.2. The player can send a problem report or a suggestion from the game and from the launcher, and
+Since v0.0.3. The player can send a problem report or a suggestion from the game and from the launcher, and
 read the answer in the launcher. The server is the one the SvR 2011 port runs; its guide for other ports is
 `port/docs/KAIKOS_PORTS.md` in that repository.
 

@@ -29,7 +29,7 @@
     <td><img src="docs/media/controls-keyboard.jpg" alt="The Controls page showing keyboard and mouse"><br><sub><b>Controls</b>, with keyboard and mouse pictures</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/media/report-saved.jpg" alt="The Report a Problem page after saving a report"><br><sub><b>Report a Problem</b>: saved on your PC, sent nowhere</sub></td>
+    <td><img src="docs/media/report-saved.jpg" alt="The Report a Problem page after saving a report"><br><sub><b>Report a Problem</b> in version 0.0.2: saved on your PC</sub></td>
     <td></td>
   </tr>
 </table>
@@ -47,7 +47,7 @@ All pictures are of this port running, taken by the game itself in test runs.
 - ✅ **Sound** through XAudio2: music, effects, speech and movie sound, each with its own volume.
 - ✅ **Controllers, keyboard and mouse**: Xbox pads, and PlayStation and Switch pads through SDL. Keys and buttons can be changed in the game, and the button pictures follow the device you use.
 - ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls* and *Memory*, and *Exit* on the main menu.
-- ✅ **Report a Problem**: in *Options*, in the pause menu, or with **F12**. It saves a report that records what you did, so the same spot can be found again.
+- ✅ **Report a Problem**: in *Options*, in the pause menu, or with **F12**. It saves a report that records what you did, so the same spot can be found again, and can send it, or a suggestion, to the developer when you press Send.
 - ✅ **A launcher that installs the game** from your own disc image and builds it on your PC. No other tools are needed.
 
 **Not there yet:** support for discs other than the European (PAL) one. Most of the port has been checked by automated runs with the window hidden and the sound off; much less has been seen, heard and played by hand, and nothing has been tried on a second PC. Known faults include levels that look dark until you raise the game's own brightness setting, and some objects that jump about. The full list is in [docs/STATUS.md](docs/STATUS.md).
@@ -117,7 +117,7 @@ Picture, sound and control settings are in the game: **Options**. To leave the g
 
 Please don't attach the report's `.zip` or its `save` folder: they hold your saved games and other data of the game.
 
-The version after 0.0.2 can also send the report, or a suggestion, straight to the developer, from the game or the launcher. It sends only when you press Send, never your saved games, and your Windows name is taken out first ([what is sent](docs/reports-online.md)).
+**Easier, from version 0.0.3 on:** send the report, or a suggestion, straight to the developer: **Send Report** on that page in the game, or **Report / suggest** in the launcher, where you also read the answer. Nothing is sent before you press Send, your saved games are never sent, and your Windows name is taken out of the logs first ([what is sent](docs/reports-online.md)). Please write in English.
 
 ---
 

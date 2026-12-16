@@ -42,4 +42,5 @@ Written 22 Nov 2026, from the notes each area keeps in this folder. Those notes 
 - **Controls**: no real controller, PlayStation or Switch pad has been tried while playing; rumble has never been felt; taking a new key on the bindings page hasn't been verified.
 - **Not checked by hand**: VSync, switching fullscreen with F11 or Alt+Enter, the F12 key, the launcher's window during a build, the game's icon in Explorer and the taskbar.
 - **Install folders** with letters outside plain English (ASCII) in their path are refused.
-- **Reports** aren't cleaned of private details: the log in a report shows the Windows user name in folder paths.
+- **Reports saved on the PC** aren't cleaned of private details: the log in one shows the Windows user name in folder paths. What **Send Report** sends is cleaned first (`docs/reports-online.md`).
+- **Sending reports** (new in v0.0.3) was tested on a private server from hidden runs and the launcher's test commands, and one test report went to the real server through the same code. Nobody has pressed Send in the launcher's window or in the game by hand yet.
