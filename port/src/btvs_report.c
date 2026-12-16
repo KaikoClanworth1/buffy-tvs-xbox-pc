@@ -6,7 +6,8 @@
  *     report.txt        the player's words, version, system, where in the game,
  *                       the last trail events, memory, where the game thread is
  *     report.json       the same as data (the shape an upload endpoint takes:
- *                       docs/logs.md). "sent": false - nothing is sent anywhere
+ *                       docs/logs.md). "sent": false - making a report
+ *                       sends nothing (sending: btvs_ports.c, when the player asks)
  *     replay.txt        what BTVS_REPLAY needs: the anchor to go to
  *     screenshot.png    the game picture (from before the menu opened)
  *     btvs_log.txt, btvs_log_previous.txt

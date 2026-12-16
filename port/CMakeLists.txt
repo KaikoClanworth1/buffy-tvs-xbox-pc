@@ -85,6 +85,7 @@ set(GAME_SOURCES
     src/btvs_report_crash.c
     src/btvs_report_replay.c
     src/btvs_report_exact.c
+    src/btvs_ports.c            # sends a report to the developer (also in the launcher)
     src/btvs_objlog.c
 )
 # Graphics area. Its files hook functions named in src/manual_functions.json,
@@ -209,7 +210,7 @@ endif()
 add_executable(btvs_audio_test src/btvs_audio_test.c src/btvs_audio.c)
 
 # -- "Buffy Launcher.exe": install from the disc image, then Play (launcher/) --
-add_executable(buffy_tvs_launcher WIN32 launcher/btvs_launcher.c launcher/unzip.c icon/btvs_icon.rc)
+add_executable(buffy_tvs_launcher WIN32 launcher/btvs_launcher.c launcher/unzip.c src/btvs_ports.c icon/btvs_icon.rc)
 # The port's icon (icon/btvs.ico, drawn by icon/make_icon.py): resource 1 of both programs.
 target_sources(${PROJECT_NAME} PRIVATE icon/btvs_icon.rc)
 set_source_files_properties(icon/btvs_icon.rc PROPERTIES OBJECT_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/icon/btvs.ico)

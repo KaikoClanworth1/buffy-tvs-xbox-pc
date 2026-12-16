@@ -152,11 +152,12 @@ value, A steps it forward or presses the line, B returns to the Options list (an
 - **Memory**: "PC Memory" (in use of total), "Game's PC Memory", "Video Memory" (in use of total),
   "Game's Video Memory", "Game Heap" (of the Xbox's 64 MB) and "Heap Peak", from Logs'
   `btvs_mem_stats` and Graphics' `btvs_gpu_info`. Refreshed twice a second.
-- **Report a Problem**: Problem (six categories), Details (A to write with the controller:
+- **Report a Problem**: Problem (six categories and Suggestion), Details (A to write with the controller:
   Left/Right letter, A add, Y delete, B done; or type on the keyboard through `btvs_menu_char`;
   the line shows the end of a long text), Send Report → `btvs_report_create("<category>: <details>")`
   on a helper thread ("Saving Report..." meanwhile). Then "Report Saved", the place in short
-  ("In the game's folder: reports\<date-time> (and a .zip beside it)"), "Nothing was sent anywhere",
+  ("In the game's folder: reports\<date-time> (and a .zip beside it)"), "Nothing was sent",
+  Send Report (after Save Only) or the result of sending it (`docs/reports-online.md`),
   **Open Folder** (opens it in Explorer; not in test runs) and Back.
 - **Start Game page**: the picture of the Xbox console is not shown. It is a button the page's
   A press goes through, so it is kept and drawn off screen rather than removed.

@@ -115,11 +115,12 @@ front, so it works when the game is frozen), or `BTVS_TEST_REPORT_AT=<seconds>` 
 | `crashes\` | the 3 newest crash reports, 2 newest hang reports, the newest minidump |
 | `memory.txt` | |
 
-Nothing is sent anywhere. `report.json` has the fields SvR2011's `POST /api/reports` takes (`format`, `app`,
+Making a report sends nothing; sending it is the player's choice (`docs/reports-online.md`, which has its own
+clean-up and list of files). `report.json` has the fields SvR2011's `POST /api/reports` takes (`format`, `app`,
 `version`, `platform`, `os`, `problem` (first line, 200), `what` (4000), `before` (the trail tail, 4000),
 `contact`, `signature`) plus `game`, `build`, `date`, `trigger`, `sent: false`, `where`, `replay`, `memory`,
-`system`, `files`: an uploader would post it as the `report` part and the zip as `zip`. There is no privacy
-pass yet: the log has the Windows user name in paths. Do that before anything uploads.
+`system`, `files`. The saved folder and zip are as they are (the Windows user name is in paths, saves are in it):
+never upload that zip itself.
 
 ## Getting back there: `BTVS_REPLAY` and `report_open.py`
 

@@ -115,7 +115,9 @@ Picture, sound and control settings are in the game: **Options**. To leave the g
 1. In the game, choose **Options → Report a Problem** (it is in the pause menu too), or press **F12**.
 2. Open an [issue](../../issues/new/choose) and attach the files the form asks for, from the new folder in `reports` inside the game folder.
 
-Please don't attach the report's `.zip` or its `save` folder: they hold your saved games and other data of the game. Nothing is sent anywhere by the game itself.
+Please don't attach the report's `.zip` or its `save` folder: they hold your saved games and other data of the game.
+
+The version after 0.0.2 can also send the report, or a suggestion, straight to the developer, from the game or the launcher. It sends only when you press Send, never your saved games, and your Windows name is taken out first ([what is sent](docs/reports-online.md)).
 
 ---
 

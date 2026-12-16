@@ -2,7 +2,7 @@
 
 The player's flow: open **Buffy Launcher.exe** → choose the disc image → choose a folder →
 **Install** → **Play**. Everything else is set in the game, so the launcher has nothing else:
-Install, Play, "Reports folder", "Game folder", "Install again", and the version.
+Install, Play, "Report / suggest" (docs/reports-online.md), "Game folder", "Install again", and the version.
 
 | File | What |
 |---|---|

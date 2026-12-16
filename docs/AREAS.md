@@ -14,6 +14,9 @@ Shared files (`port/src/main.c`, `port/CMakeLists.txt`, `port/src/manual_functio
 | **Logs** | `port/src/btvs_log.c/.h`, `btvs_report*.c`, `btvs_trail.c`, `btvs_mem.c`, `port/tools/report_*.py`, `docs/logs.md` | Log API + `btvs_log.txt`; crash/hang reports with guest symbols; **Report a Problem** package (screenshot, log, settings, system info, game state, save); the **trail**: a record of exactly what the player did (level loads, checkpoints, position, input recording) and a way to jump straight back there (`BTVS_REPLAY=<report>`); RAM/VRAM/heap statistics for the memory view |
 | **GitHub** | `README.md` (from Extras, 22 Nov), `docs/STATUS.md`, `docs/BUILDING.md`, `docs/github.md`, `docs/media/`, `.github/`, `recomplauncher.json` | The repository's page in the style of the owner's X-Men Destiny port; the RecompLauncher page once there is a release. Changes no code |
 
+Sending reports online (`port/src/btvs_ports.c/.h`, `port/launcher/btvs_reports.inc`, `docs/reports-online.md`) was added by
+the coordinator on 16 Dec, with small edits to Menu's report pages and Extras' launcher. From here it is Logs'.
+
 ## Interfaces between areas
 
 Declared in `port/src/btvs.h` (create it if missing; add, don't rewrite):

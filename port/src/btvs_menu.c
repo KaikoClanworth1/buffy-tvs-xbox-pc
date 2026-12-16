@@ -35,6 +35,8 @@
 
 #include "recomp_types.h"
 #include "btvs.h"
+#include "btvs_log.h"
+#include "btvs_ports.h"
 
 /* ── other areas (each falls back to a stand-in here until its owner's
  *    definition is linked; the prototypes are the owners') ─────────────── */
@@ -244,11 +246,73 @@ static const char k_charset[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-'";
  * on the game thread, where the menus do. */
 static volatile LONG s_rep_busy;
 static int s_rep_was_busy;
+/* Sending it (btvs_ports.c): only after the player chose Send Report. */
+enum { SEND_NO, SEND_BUSY, SEND_OK, SEND_FAILED };
+static volatile LONG s_send;
+static LONG s_send_shown;
+static char s_send_err[300];
+typedef struct { int send, cat; char text[96]; } send_t;    /* what Try Again sends once more */
+static send_t s_send_last;
+#define NCAT      7
+#define CAT_IDEA  6
+static const char *const k_category[NCAT] = {
+    "Crash or freeze", "Graphics", "Sound", "Controls", "Stuck in the game", "Something else", "Suggestion" };
+
+/* Sends the newest saved report, or an idea. Reads files only, never the game's memory. */
+static DWORD WINAPI send_thread(LPVOID arg)
+{
+    send_t *j = (send_t *)arg;
+    btvs_ports_report r;
+    WCHAR game[MAX_PATH], folder[MAX_PATH];
+    char title[64], err[300] = "";
+    const char *dir = btvs_report_last_path();
+    int ok;
+    memset(&r, 0, sizeof r);
+    MultiByteToWideChar(CP_ACP, 0, btvs_exe_dir(), -1, game, MAX_PATH);
+    MultiByteToWideChar(CP_ACP, 0, dir, -1, folder, MAX_PATH);
+    r.app = "game";
+    r.version = BTVS_VERSION;
+    r.suggestion = j->cat == CAT_IDEA;
+    r.what = j->text;
+    if (r.suggestion) {
+        strncpy_s(title, sizeof title, j->text, _TRUNCATE);
+        r.problem = title;
+    } else {
+        r.problem = k_category[j->cat];
+        r.folder = dir[0] ? folder : NULL;
+        r.own_picture = 1;
+    }
+    ok = btvs_ports_send(game, &r, err, sizeof err);
+    strcpy_s(s_send_err, sizeof s_send_err, err);
+    btvs_log("report", ok ? "sent to the developer%s%s" : "not sent%s%s", err[0] ? ": " : "", err);
+    InterlockedExchange(&s_send, ok ? SEND_OK : SEND_FAILED);
+    free(j);
+    return 0;
+}
+
+static void send_start(const send_t *what)
+{
+    send_t *j = (send_t *)malloc(sizeof *j);
+    HANDLE h;
+    if (!j) { InterlockedExchange(&s_send, SEND_FAILED); return; }
+    *j = *what;
+    h = CreateThread(NULL, 0, send_thread, j, 0, NULL);
+    if (h) CloseHandle(h);
+    else { free(j); InterlockedExchange(&s_send, SEND_FAILED); }
+}
 
 static DWORD WINAPI report_thread(LPVOID text)
 {
-    if (text) { btvs_report_create((const char *)text); free(text); }
+    int made = 1;
+    if (text) { made = btvs_report_create((const char *)text); free(text); }
     else      btvs_report_prepare();
+    if (text && s_send == SEND_BUSY) {      /* (the page set it: Send Report) */
+        if (made) send_start(&s_send_last);
+        else {
+            strcpy_s(s_send_err, sizeof s_send_err, "The report could not be made.");
+            InterlockedExchange(&s_send, SEND_FAILED);
+        }
+    }
     InterlockedExchange(&s_rep_busy, 0);
     return 0;
 }
@@ -262,9 +326,6 @@ static void report_start(const char *text)     /* NULL: only the picture, for a 
     if (h) CloseHandle(h);
     else { free(copy); InterlockedExchange(&s_rep_busy, 0); }
 }
-
-static const char *const k_category[] = {
-    "Crash or freeze", "Graphics", "Sound", "Controls", "Stuck in the game", "Something else" };
 
 static void pc_wording(void);
 
@@ -532,6 +593,22 @@ static const char *report_short(const char *path)
     return cut;
 }
 
+/* A sentence of any length as lines that fit the page. */
+static void note_long(const char *s)
+{
+    int lines = 0;
+    while (*s && lines++ < 3) {
+        size_t n = strlen(s), k;
+        if (n > 60) {
+            for (k = 60; k > 20 && s[k] != ' '; k--) ;
+            n = k > 20 ? k : 60;
+        }
+        notef("%.*s", (int)n, s);
+        s += n;
+        while (*s == ' ') s++;
+    }
+}
+
 static void build_rows(void)
 {
     int i;
@@ -573,24 +650,46 @@ static void build_rows(void)
         /* the menu font is wide: the end of a long text is what is shown */
         size_t n = strlen(s_rep_text);
         const char *tail = n > 16 ? s_rep_text + n - 14 : s_rep_text;
-        rowf(0, "Problem: %s", k_category[wrap(s_rep_cat, 6)]);
+        rowf(0, "Problem: %s", k_category[wrap(s_rep_cat, NCAT)]);
         if (s_rep_edit)       rowf(1, "Details: %s%s[%c]", n > 16 ? ".." : "", tail, k_charset[s_rep_char]);
         else if (n)           rowf(1, "Details: %s%s", n > 16 ? ".." : "", tail);
         else                  rowf(1, "Details: None");
-        rowf(2, "Send Report");
+        rowf(2, s_rep_cat == CAT_IDEA ? "Send Suggestion" : "Send Report");
+        if (s_rep_cat != CAT_IDEA) rowf(3, "Save Only");
         notef(s_rep_edit ? "Left/Right: letter   A: add   Y: delete   B: done"
                          : "A on Details to write with the controller, or type on the keyboard.");
-        notef("The report is saved on this PC. Nothing is sent.");
+        if (s_rep_cat == CAT_IDEA) {
+            notef("Send: only these words go to the developer. In English, please.");
+        } else {
+            /* (the third line has to end before the button pictures, 40 letters) */
+            notef("Send: your words, the logs, settings, buttons pressed, a picture.");
+            notef("No names or saved games. In English.");
+        }
         break;
     }
     case PG_REPORT_DONE: {
         const char *p = btvs_report_last_path();
+        LONG sent = s_send;
+        int idea = s_send_last.cat == CAT_IDEA;
         if (s_rep_busy) {
             rowf(-1, "Saving Report...");
+        } else if (sent == SEND_BUSY) {
+            rowf(-1, "Sending...");
+            notef("You can go back and play on while it is sent.");
+        } else if (sent == SEND_OK) {
+            rowf(-1, idea ? "Suggestion Sent" : "Report Sent");
+            notef("Thank you. The launcher shows the answer: Report / suggest.");
+            if (s_send_err[0]) note_long(s_send_err);
+        } else if (sent == SEND_FAILED) {
+            rowf(-1, "Not Sent");
+            note_long(s_send_err[0] ? s_send_err : "It could not be sent.");
+            if (!idea && p && p[0]) notef("It is saved in the game's folder:  %.50s", report_short(p));
+            rowf(2, "Try Again");
         } else if (p && p[0]) {
             rowf(-1, "Report Saved");
             notef("In the game's folder:  %.60s", report_short(p));
-            notef("Nothing was sent anywhere.");
+            notef("Nothing was sent.");
+            rowf(2, "Send Report");
             rowf(1, "Open Folder");
         } else {
             rowf(-1, "Report Not Saved");
@@ -764,7 +863,7 @@ static int act(int item, int dir)
         if (!dir) { set_page(PG_NONE); return 1; }
         break;
     case PG_REPORT:
-        if (item == 0) s_rep_cat = wrap(s_rep_cat + step, 6);
+        if (item == 0) s_rep_cat = wrap(s_rep_cat + step, NCAT);
         else if (item == 1) {
             if (!s_rep_edit) { if (!dir) { s_rep_edit = 1; s_rep_char = 1; } }
             else if (dir) s_rep_char = wrap(s_rep_char + dir, (int)sizeof k_charset - 1);
@@ -772,11 +871,18 @@ static int act(int item, int dir)
                 size_t n = strlen(s_rep_text);
                 if (n + 1 < sizeof s_rep_text) { s_rep_text[n] = k_charset[s_rep_char]; s_rep_text[n + 1] = '\0'; }
             }
-        } else if (item == 2 && !dir) {
+        } else if ((item == 2 || item == 3) && !dir) {
             char text[200];
-            snprintf(text, sizeof text, "%s: %s", k_category[wrap(s_rep_cat, 6)], s_rep_text);
-            btvs_log("menu", "report a problem: %s", text);
-            report_start(text);
+            snprintf(text, sizeof text, "%s: %s", k_category[wrap(s_rep_cat, NCAT)], s_rep_text);
+            btvs_log("menu", "report a problem (%s): %s", item == 2 ? "send" : "save only", text);
+            if (s_send != SEND_BUSY && !s_rep_busy) {       /* (one at a time: else the page shows that one) */
+                s_send_last.cat = wrap(s_rep_cat, NCAT);
+                strcpy_s(s_send_last.text, sizeof s_send_last.text, s_rep_text);
+                s_send_err[0] = '\0';
+                InterlockedExchange(&s_send, item == 2 ? SEND_BUSY : SEND_NO);
+                if (s_send_last.cat == CAT_IDEA) send_start(&s_send_last);
+                else report_start(text);
+            }
             s_rep_was_busy = 1;
             s_rep_edit = 0; s_rep_text[0] = '\0';
             switch_page(PG_REPORT_DONE);
@@ -784,6 +890,16 @@ static int act(int item, int dir)
         }
         break;
     case PG_REPORT_DONE:
+        if (item == 2 && !dir) {        /* Send Report after Save Only, or Try Again */
+            if (s_send != SEND_BUSY && !s_rep_busy) {
+                s_send_err[0] = '\0';
+                InterlockedExchange(&s_send, SEND_BUSY);
+                send_start(&s_send_last);
+                switch_page(PG_REPORT_DONE);
+                return 1;
+            }
+            break;
+        }
         if (item == 1 && !dir) {
             const char *p = btvs_report_last_path();
             const char *hidden = getenv("BTVS_NO_WINDOW");
@@ -969,11 +1085,14 @@ static void hook_buffymenu_onupdate(void)
         s_bind_capture = -1;
         s_next_refresh = 0;
     }
-    if (s_page == PG_REPORT_DONE && s_rep_was_busy && !s_rep_busy) {
+    if (s_page == PG_REPORT_DONE && ((s_rep_was_busy && !s_rep_busy) || s_send_shown != s_send)) {
         /* the report is saved: show where, with the selection on Back again */
         uint32_t eax0 = g_eax;
         int i;
-        s_rep_was_busy = 0;
+        if (!s_rep_busy) s_rep_was_busy = 0;
+        s_send_shown = s_send;
+        if (s_send == SEND_FAILED && !s_rep_text[0])    /* (refused for its words, perhaps: to be changed) */
+            strcpy_s(s_rep_text, sizeof s_rep_text, s_send_last.text);
         refresh();
         if ((i = first_selectable()) >= 0) go_to(menu, ID_ROW0 + (uint32_t)i);
         refresh();

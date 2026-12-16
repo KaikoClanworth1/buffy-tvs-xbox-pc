@@ -95,10 +95,16 @@ REPORT A PROBLEM
 ----------------
 In the game: Options, Report a Problem (also in the pause menu), or press
 F12. The report is saved in the "reports" folder inside the game folder
-(the launcher's "Reports folder" opens it) and holds a picture, the log,
-what you did up to that point, and your settings, so the spot can be found
-again. If the game crashes or stops responding it writes a report by itself
-into the "crashes" folder.
+and holds a picture, the log, what you did up to that point, and your
+settings, so the spot can be found again.
+
+"Send Report" on that page also sends it to the developer. "Report /
+suggest" in the launcher does the same, sends suggestions too, and shows
+the answers. Nothing is sent unless you press Send. Your saved games are
+never sent, and your Windows name is taken out of the logs first.
+
+If the game crashes or stops responding it writes a report by itself
+into the "crashes" folder (and does not send it).
 
 
 IF SOMETHING GOES WRONG

@@ -22,6 +22,9 @@
  *   --list <image>                         "<bytes>\t<path>" per file
  *   --capture <install|busy|translate|build|buildfail|error|play> <out.bmp> [game folder]
  *                                          the window's picture, drawn off screen
+ *   --report-send | --report-status | --report-reply | --report-zip
+ *                                          the Reports window's calls, for tests, only with a
+ *                                          server on this PC (btvs_reports.inc)
  *   --version
  *
  * The window is drawn by hand (no child controls), so it can look like part
@@ -917,7 +920,7 @@ static void layout(void)
         }
     } else {
         add_btn(B_PLAY, K_PRIMARY, X0, 156, 280, 76, has_program(s_game_dir) && !game_running(), L"PLAY");
-        add_btn(B_REPORTS, K_LINK, X0, WIN_H - 36, 108, 22, 1, L"Reports folder");
+        add_btn(B_REPORTS, K_LINK, X0, WIN_H - 36, 108, 22, 1, L"Report / suggest");
         add_btn(B_FOLDER, K_LINK, X0 + 124, WIN_H - 36, 92, 22, 1, L"Game folder");
         add_btn(B_REINSTALL, K_LINK, X0 + 232, WIN_H - 36, 96, 22, !game_running(), L"Install again");
         if (!update_not_ours()) {
@@ -1321,6 +1324,8 @@ static void open_folder(const WCHAR *sub)
     ShellExecuteW(s_wnd, L"open", p, NULL, NULL, SW_SHOWNORMAL);
 }
 
+#include "btvs_reports.inc"   /* the Reports window: write to the developer, read the answers */
+
 static void action(int id)
 {
     WCHAR p[MAX_PATH];
@@ -1346,7 +1351,7 @@ static void action(int id)
     case B_UPDATE:    update_ask(); break;
     case B_BACK:      set_view(VIEW_PLAY); break;
     case B_PLAY:      play(); break;
-    case B_REPORTS:   open_folder(REPORTS_DIR); break;
+    case B_REPORTS:   reports_open(); break;
     case B_FOLDER:    open_folder(NULL); break;
     case B_REINSTALL:
         wcscpy_s(s_target, MAX_PATH, s_game_dir);
@@ -1495,6 +1500,9 @@ static LRESULT CALLBACK wndproc(HWND w, UINT m, WPARAM wp, LPARAM lp)
         InvalidateRect(w, NULL, FALSE);
         return 0;
     }
+    case WM_APP_REPDONE:                /* a report, an answer or a check for answers has ended */
+        rep_done((RepJob *)lp);
+        return 0;
     case WM_APP_UPDCHECK:
         InterlockedExchange(&s_upd_busy, 0);
         if (lp) {
@@ -1566,16 +1574,17 @@ static LRESULT CALLBACK wndproc(HWND w, UINT m, WPARAM wp, LPARAM lp)
 
 /* --capture: the window's picture as a 24-bit BMP, drawn off screen (the
  * window is never shown). */
-static int capture(const WCHAR *file)
+static int capture_of(const WCHAR *file, HWND win, int cw, int ch)
 {
     HDC sdc = GetDC(NULL), mdc = CreateCompatibleDC(sdc);
-    int w = S(WIN_W), h = S(WIN_H), stride = (w * 3 + 3) & ~3, ok = 0;
+    int w = S(cw), h = S(ch), stride = (w * 3 + 3) & ~3, ok = 0;
     HBITMAP bmp = CreateCompatibleBitmap(sdc, w, h), old = (HBITMAP)SelectObject(mdc, bmp);
     BITMAPINFOHEADER bi;
     BITMAPFILEHEADER fh;
     uint8_t *bits = (uint8_t *)malloc((size_t)stride * h);
     FILE *f = NULL;
-    paint(mdc);
+    if (win) PrintWindow(win, mdc, PW_CLIENTONLY | 2 /* PW_RENDERFULLCONTENT */);
+    else paint(mdc);
     SelectObject(mdc, old);
     memset(&bi, 0, sizeof bi);
     bi.biSize = sizeof bi; bi.biWidth = w; bi.biHeight = h; bi.biPlanes = 1; bi.biBitCount = 24;
@@ -1595,6 +1604,25 @@ static int capture(const WCHAR *file)
     DeleteObject(bmp);
     DeleteDC(mdc);
     ReleaseDC(NULL, sdc);
+    return ok;
+}
+
+static int capture(const WCHAR *file) { return capture_of(file, NULL, WIN_W, WIN_H); }
+
+/* The Reports window, off every screen and never activated. */
+static int reports_capture(const WCHAR *file, int idea)
+{
+    int ok;
+    if (!rep_create(WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW))
+        return 0;
+    if (idea)
+        SendMessageW(rc(R_KIND), CB_SETCURSEL, 1, 0);
+    rep_enable();
+    SetWindowPos(s_rep, HWND_BOTTOM, -20000, -20000, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE | SWP_SHOWWINDOW);
+    RedrawWindow(s_rep, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_ALLCHILDREN | RDW_UPDATENOW);
+    DwmFlush(); Sleep(300); DwmFlush();     /* (the picture is the desktop composer's: let it have one) */
+    ok = capture_of(file, s_rep, RW, RH);
+    DestroyWindow(s_rep);
     return ok;
 }
 
@@ -1683,6 +1711,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
             wprintf(L"%s launcher %s (for the " WIDEN(BTVS_RELEASE_NAME) L")\n", GAME_TITLE, WIDEN(BTVS_VERSION));
             return 0;
         }
+        if (!wcsncmp(argv[1], L"--report-", 9))
+            return reports_cli(argc, argv);
         if (argc >= 4 && !wcscmp(argv[1], L"--install")) {
             int res;
             s_quiet = argc >= 5 && !wcscmp(argv[4], L"--quiet");
@@ -1888,6 +1918,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
             }
         }
         layout();
+        if (!wcscmp(argv[2], L"reports") || !wcscmp(argv[2], L"suggest"))
+            return reports_capture(argv[3], argv[2][0] == L's') ? 0 : 1;
         return capture(argv[3]) ? 0 : 1;
     }
 
@@ -1951,6 +1983,8 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE prev, PWSTR cmdline, int show)
     ShowWindow(s_wnd, show);
     UpdateWindow(s_wnd);
     while (GetMessageW(&msg, NULL, 0, 0) > 0) {
+        if (s_rep && IsDialogMessageW(s_rep, &msg))     /* (Tab and Escape in the Reports window) */
+            continue;
         TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }

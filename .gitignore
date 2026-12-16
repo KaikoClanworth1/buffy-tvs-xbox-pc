@@ -62,5 +62,6 @@ port/build_configure.log
 port/src/recomp/gen/
 btvs_log*.txt
 btvs_settings.ini
+btvs_sent_reports.txt
 port/.build.lock/
 port/.game.slot*/
