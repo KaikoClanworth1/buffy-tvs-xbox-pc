@@ -7,9 +7,12 @@ body:
       value: |
         Thanks for reporting. What makes a fault findable is the game's own **problem report**.
 
+        **The easiest way (version 0.0.3 on)** needs no GitHub: **Send Report** in the game's Report a Problem page, or
+        **Report / suggest** in the launcher. Otherwise, fill in this form.
+
         **Make a report.** While the fault is on screen, choose **Options → Report a Problem** (it is in the pause
         menu too), or press **F12**. The port writes a folder `reports\<date>-<time>\` inside the game folder
-        (the launcher's **Reports folder** button opens it). Attach these files from it (drag them into the box below):
+        (in the launcher: **Report / suggest**, then **Reports folder**). Attach these files from it (drag them into the box below):
         `screenshot.png`, `report.txt`, `replay.txt`, `btvs_log.txt`, `btvs_trail.txt`, `settings.ini`, `memory.txt`.
 
         **Do not attach the report's `.zip` or its `save` folder.** They hold your saved games and other data of the
