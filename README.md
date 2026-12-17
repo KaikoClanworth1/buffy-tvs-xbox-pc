@@ -78,7 +78,7 @@ The launcher copies the game's files from your disc image and builds the game on
 - ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls*, *Memory* and *Report a Problem*, and *Exit* on the main menu.
 - ✅ **A launcher** that installs, builds and updates the game, and keeps your saves and settings.
 
-**Updates.** When a newer version is out, the launcher says so and shows **Update...**. Nothing is downloaded until you press it and agree. Your saves and settings stay. In versions 0.0.1 to 0.0.3 that button can close the launcher instead. If it does, download the new version here and install it into the same game folder: your saves and settings are kept.
+**Updates.** When a newer version is out, the launcher says so and shows **Update...**. Nothing is downloaded until you press it and agree. Your saves and settings stay.
 
 **Known faults.** Levels look dark until you raise the brightness (*Options → Display*), and some objects jump about. Only the European disc works.
 
