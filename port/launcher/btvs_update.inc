@@ -1144,8 +1144,9 @@ static void update_ask(void)
         set_status(1, L"Close the game before updating.");
         return;
     }
-    wcsncpy_s(notes, 1500, s_upd.notes, _TRUNCATE);
-    if (wcslen(s_upd.notes) >= 1499)
+    /* room is left for the dots: adding them to a full buffer ended the launcher (0.0.1 to 0.0.3, notes of 1499 and up) */
+    wcsncpy_s(notes, 1496, s_upd.notes, _TRUNCATE);
+    if (wcslen(s_upd.notes) > 1495)
         wcscat_s(notes, 1500, L"...");
     swprintf_s(t, 2600, L"Version %s of the PC port is available (you have %s).\n\n%s%s"
                         L"Update now? It downloads %.0f MB. Your saved games, settings and reports are kept. If the new "

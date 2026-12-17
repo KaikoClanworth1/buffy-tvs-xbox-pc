@@ -7,7 +7,7 @@ release until 22 Nov 2026; see "Releases" below for what is public now.
 
 | X-Men Destiny | Here |
 |---|---|
-| `README.md`: centred title, one-line pitch, "By KaikoClanworth", a wide picture, the IMPORTANT (no game) and WARNING (work in progress) boxes, then Pictures, What works today, How to install, Keys, Something wrong?, More, Credits, Legal | The same order and wording style, with this port's facts. The wide picture is the main menu, then a table of five more (`docs/media/`) |
+| `README.md`: since 17 Dec 2026 the layout of the owner's WWE RAW 2 port: logo, centred title, one-line pitch, "By KaikoClanworth", a wide picture, the IMPORTANT (no game) and TIP (download) boxes, then Pictures, Install in 3 steps, What works today, Controls, Something wrong?, Credits, Legal | The same order and wording style, with this port's facts. The wide picture is the main menu, then a table of five more (`docs/media/`) |
 | `docs/STATUS.md` (goals table, what works, what doesn't) | `docs/STATUS.md`, a summary of the areas' notes; says for each thing whether it was checked in hidden runs or by hand |
 | `docs/BUILDING.md` | `docs/BUILDING.md` (the build steps that were in the old README) |
 | `.github/ISSUE_TEMPLATE/bug_report.yml` + `config.yml` (blank issues off) | The same form, asking for the files of a Report a Problem folder; tells the player not to attach the report's `.zip` or `save` folder |
@@ -38,7 +38,9 @@ stale elsewhere and were **not** repeated: the old key table (the defaults chang
    `0251_menu2_report_saved_short_place`), scaled down; the 4:3 ones have black sides. This is the one
    exception to "no game material": pictures for the README only. `docs/media/banner.svg` (drawn for the
    port) is kept for a social preview or a header. Still worth replacing with pictures taken while playing
-   by hand: a cut-scene, the high school, a PlayStation pad's button pictures.
+   by hand: a PlayStation pad's button pictures. 17 Dec: `logo` (cut from the title screen), `fight` (now the wide
+   picture), `school` and `report` are new dumps at 1920x1080 (the levels with `BTVS_GAME_GAMMA=0.65`), `report-saved`
+   is gone, and `launcher-install` / `launcher-play` come from the v0.0.3 launcher's `--capture`.
 2. ~~A licence for the port's own code.~~ Added 22 Nov on the owner's word: `LICENSE`, MIT in the form of
    the other ports'.
 3. **Going public.** RecompLauncher installs from public GitHub releases, so the page there needs it.
@@ -165,6 +167,11 @@ RecompLauncher asks the player for the disc image again.
 
 ### Release notes, the form
 
+**Keep the whole text under 1,400 characters.** The launchers of v0.0.1 to v0.0.3 crash when **Update...** is pressed
+and the notes are 1,499 characters or longer (`update_ask`, dots added to a full buffer; fixed after v0.0.3, but the
+old launchers stay out there). Details go into `docs/STATUS.md` and are linked. The `--update` command doesn't show
+the notes, so it can't catch this: press the button in the window.
+
 ```
 The first release of the Buffy the Vampire Slayer PC port. **Early and unfinished: expect faults, and please report them.**
 
@@ -271,6 +278,10 @@ frozen `btvs_translate.exe` (same `Translate` id, so an update keeps the transla
   played hidden (version 0.0.3, exit code 0).
 - After publishing, without a sign-in: the download's SHA-256 is right, `releases/latest` leads to v0.0.3, and the
   v0.0.2 launcher's `--check-update` offers 0.0.3.
+- 17 Dec, the real windows driven by a script on a separate hidden desktop: **Send** in the released v0.0.3 launcher
+  reached the live server and its answer was shown; **Update...** in the released v0.0.2 launcher crashed it
+  (C0000409) with v0.0.3's published notes (3,279 characters), and with notes of 1,012 characters from a local
+  address it updated to 0.0.3 (36 s; the game's code fitted and was not built again).
 - Not tested: pressing Send by hand, sending from inside a level, the Update... button, the RecompLauncher app.
 
 Noticed in the zip of v0.0.1: its entries are named with backslashes (`Buffy the Vampire Slayer PC\Buffy

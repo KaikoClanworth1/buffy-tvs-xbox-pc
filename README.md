@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/media/logo.png" alt="Buffy the Vampire Slayer" width="420">
+</p>
+
 <h1 align="center">Buffy the Vampire Slayer — PC Port</h1>
 
 <p align="center">
@@ -6,14 +10,14 @@
 </p>
 
 <p align="center">
-  <img src="docs/media/main-menu.jpg" alt="The main menu of the PC port" width="100%">
+  <img src="docs/media/fight.jpg" alt="Buffy fighting three skeletons in Sunnydale cemetery, beside a blue fire" width="100%">
 </p>
 
 > [!IMPORTANT]
-> **There is no game in this repository.** You need your **own copy** of *Buffy the Vampire Slayer* for the original Xbox, as a disc image. The launcher builds the PC version from it, on your PC.
+> **There is no game in this repository.** You need your **own copy** of *Buffy the Vampire Slayer* for the original Xbox, the **European (PAL)** release, as a disc image (`.iso`). The launcher builds the PC version from it.
 
-> [!WARNING]
-> **Work in progress.** The game starts and levels can be played, but the port isn't finished and no level has been played through to its end yet. This is an early release: expect faults, and please report them.
+> [!TIP]
+> **[Download the latest version](../../releases/latest)**. This is an early version: expect faults, and please report them.
 
 ---
 
@@ -21,68 +25,68 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/level.jpg" alt="The first level in widescreen"><br><sub><b>In a level</b>, in widescreen</sub></td>
-    <td width="50%"><img src="docs/media/fight.jpg" alt="A fight in the cemetery"><br><sub><b>A fight</b></sub></td>
+    <td width="50%"><img src="docs/media/school.jpg" alt="Buffy and three others training in the Sunnydale High gym"><br><sub><b>Sunnydale High</b>, a cut-scene in widescreen</sub></td>
+    <td width="50%"><img src="docs/media/level.jpg" alt="Buffy in the caves of the first level"><br><sub><b>The first level</b>, in widescreen</sub></td>
   </tr>
   <tr>
+    <td><img src="docs/media/main-menu.jpg" alt="The main menu with Exit"><br><sub><b>The main menu</b>, with a new EXIT</sub></td>
     <td><img src="docs/media/graphics-options.jpg" alt="The Graphics page in Options"><br><sub><b>Options → Graphics</b>, new in the game's own menu</sub></td>
-    <td><img src="docs/media/controls-keyboard.jpg" alt="The Controls page showing keyboard and mouse"><br><sub><b>Controls</b>, with keyboard and mouse pictures</sub></td>
   </tr>
   <tr>
-    <td><img src="docs/media/report-saved.jpg" alt="The Report a Problem page after saving a report"><br><sub><b>Report a Problem</b> in version 0.0.2: saved on your PC</sub></td>
-    <td></td>
+    <td><img src="docs/media/controls-keyboard.jpg" alt="The Controls page showing a keyboard and a mouse"><br><sub><b>Options → Controls</b>, with the keys you use</sub></td>
+    <td><img src="docs/media/report.jpg" alt="The Report a Problem page with Send Report and Save Only"><br><sub><b>Options → Report a Problem</b>: send it, or only save it</sub></td>
   </tr>
 </table>
 
-All pictures are of this port running, taken by the game itself in test runs.
+All pictures are of this port running, taken by the game and the launcher themselves in test runs. Some use a raised brightness setting.
+
+---
+
+## Install in 3 steps
+
+1. **[Download](../../releases/latest) and unzip.** Put the folder anywhere you like.
+2. **Open `Buffy Launcher.exe`.** Choose your own disc image and where to install the game.
+3. **Press INSTALL, then PLAY.**
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/launcher-install.png" alt="The launcher: your disc image, where to install, INSTALL"></td>
+    <td width="50%"><img src="docs/media/launcher-play.png" alt="The launcher after installing: PLAY, report or suggest, game folder, install again, check for updates"></td>
+  </tr>
+</table>
+
+The launcher copies the game's files from your disc image and builds the game on your PC, once: about 8 to 10 minutes on the developer's PC. Everything it needs is in the download. Your disc image is only read, never changed. To uninstall, delete the game's folder: nothing is written anywhere else.
+
+**You need**
+
+- Your own *Buffy the Vampire Slayer* (2002) **Xbox** disc image, **European (PAL)** release. The launcher tells you if it is another release or another game.
+- Windows 10 or 11, 64-bit.
+- A graphics card with Direct3D 11.
+- 2.4 GB of free space, and about 1 GB more while the game is being built.
 
 ---
 
 ## What works today
 
-- ✅ **The game starts and plays**: logos, intro movie, menus and levels. The first levels (the Spanish mission, the high school, the Bronze) have been played on a real screen. No level has been played through to its end yet.
-- ✅ **Sharper picture**: any resolution up to 4K, drawn natively through Direct3D 11. Windowed, borderless or fullscreen.
-- ✅ **Widescreen**: a wider view in the levels. The menus, the on-screen display and the movies keep their 4:3 shape, with black sides.
-- ✅ **High frame rates**: 60 fps and above, with a limit you choose (30 to 240, or none).
-- ✅ **Sound** through XAudio2: music, effects, speech and movie sound, each with its own volume.
-- ✅ **Controllers, keyboard and mouse**: Xbox pads, and PlayStation and Switch pads through SDL. Keys and buttons can be changed in the game, and the button pictures follow the device you use.
-- ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls* and *Memory*, and *Exit* on the main menu.
-- ✅ **Report a Problem**: in *Options*, in the pause menu, or with **F12**. It saves a report that records what you did, so the same spot can be found again, and can send it, or a suggestion, to the developer when you press Send.
-- ✅ **A launcher that installs the game** from your own disc image and builds it on your PC. No other tools are needed.
+- ✅ **The game starts and plays**: logos, intro movie, menus and levels. No level has been played through to its end yet.
+- ✅ **Sharp picture**: any resolution up to 4K, drawn through Direct3D 11. Windowed, borderless or fullscreen.
+- ✅ **Widescreen** in the levels. Menus, the on-screen display and movies keep their 4:3 shape.
+- ✅ **60 fps and above**, with a limit you choose (30 to 240, or none).
+- ✅ **Sound**: music, effects, speech and movies, each with its own volume.
+- ✅ **Controllers, keyboard and mouse**: Xbox, PlayStation and Switch pads.
+- ✅ **Every button can be changed**, and the button pictures in the game follow the device you use.
+- ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls*, *Memory* and *Report a Problem*, and *Exit* on the main menu.
+- ✅ **A launcher** that installs, builds and updates the game, and keeps your saves and settings.
 
-**Not there yet:** support for discs other than the European (PAL) one. Most of the port has been checked by automated runs with the window hidden and the sound off; much less has been seen, heard and played by hand, and nothing has been tried on a second PC. Known faults include levels that look dark until you raise the game's own brightness setting, and some objects that jump about. The full list is in [docs/STATUS.md](docs/STATUS.md).
+**Updates.** When a newer version is out, the launcher says so and shows **Update...**. Nothing is downloaded until you press it and agree. Your saves and settings stay. In versions 0.0.1 to 0.0.3 that button can close the launcher instead. If it does, download the new version here and install it into the same game folder: your saves and settings are kept.
 
----
+**Known faults.** Levels look dark until you raise the brightness (*Options → Display*), and some objects jump about. Only the European disc works.
 
-## How to install
-
-**You need**
-
-- Your own *Buffy the Vampire Slayer* (2002) **Xbox** game as a disc image (`.iso` / xiso). Only the **European (PAL) release** is supported for now; the launcher checks your image and tells you if it's another release or another game.
-- Windows 10 or 11 (64-bit) and a graphics card with Direct3D 11.
-- About **2.4 GB** of free space for the game, and about 1 GB more while it is being built.
-
-**Steps**
-
-1. **Download** the latest `Buffy-the-Vampire-Slayer-PC-…-Windows-x64.zip` from [Releases](../../releases/latest) and unzip it anywhere.
-2. **Open `Buffy Launcher.exe`** and choose your disc image and where to install the game.
-3. Press **Install**. The launcher copies the game's files from your image, translates the game to PC code, compiles it and prepares the shaders. This takes about 8 to 10 minutes on the developer's PC, once.
-4. Press **Play**.
-
-<p align="center">
-  <img src="docs/launcher-build.png" alt="The launcher building the game" width="70%"><br>
-  <sub>The launcher while it builds the game</sub>
-</p>
-
-**No build tools to install.** The game is built on your PC, and the compiler it needs comes inside the download.
-
-**Updates.** The launcher looks for a newer release when it opens and offers **Update…**; it asks before it downloads anything, and your saves and settings are kept. An update builds the game again, which takes a few minutes. (Tried once for real, from version 0.0.1 to 0.0.2, in a test on the developer's PC without the launcher's window; nobody has pressed the button in the window on a real update yet.)
-
-Your disc image is only read, never changed. Your saves are kept in `XboxData\HardDisk` inside the game folder and your settings in `btvs_settings.ini`. Installing again leaves both alone. To uninstall, delete the game folder: nothing is written anywhere else on your PC.
+**Not tested yet.** Most of this was checked in automated test runs with a hidden window and the sound off. The first levels have also been played on a real screen. Still to be tried by the developer: a whole level, real controllers while playing, Windows 10, and a second PC. The full list is in the [state of the port](docs/STATUS.md).
 
 ---
 
-## Keys
+## Controls
 
 An Xbox controller works as on the console; on other pads the buttons are in the same places. Every key and button can be changed in **Options → PC Controls**.
 
@@ -106,26 +110,20 @@ The port adds these keys:
 | **F11**, or **Alt+Enter** | Fullscreen on / off |
 | **F12**, or a click of the left stick | Make a problem report |
 
-Picture, sound and control settings are in the game: **Options**. To leave the game: main menu → **Exit**.
+Picture, sound and control settings are in the game's **Options**.
 
 ---
 
 ## Something wrong?
 
-1. In the game, choose **Options → Report a Problem** (it is in the pause menu too), or press **F12**.
-2. Open an [issue](../../issues/new/choose) and attach the files the form asks for, from the new folder in `reports` inside the game folder.
+1. In the game, choose **Options → Report a Problem** (it is in the pause menu too) and press **Send Report**. If the game won't start, open the launcher and press **Report / suggest**.
+2. Look under **Report / suggest** later: answers and questions appear there.
 
-Please don't attach the report's `.zip` or its `save` folder: they hold your saved games and other data of the game.
+**Suggestions** work the same way. Nothing is sent before you press Send. Your saved games are never sent, and your Windows user name and PC name are taken out ([what is sent](docs/reports-online.md)). Please write in English.
 
-**Easier, from version 0.0.3 on:** send the report, or a suggestion, straight to the developer: **Send Report** on that page in the game, or **Report / suggest** in the launcher, where you also read the answer. Nothing is sent before you press Send, your saved games are never sent, and your Windows name is taken out of the logs first ([what is sent](docs/reports-online.md)). Please write in English.
+Would you rather do it by hand? **Save Only**, or **F12** while playing, keeps the report on your PC. Open an [issue](../../issues/new/choose) and attach the files the form asks for. Please don't attach the report's `.zip` or its `save` folder: they hold your saved games.
 
 ---
-
-## More
-
-- [State of the port](docs/STATUS.md): what works, what doesn't, what has been checked and how.
-- [Building from source](docs/BUILDING.md): for developers.
-- Notes per area: [graphics](docs/graphics.md), [audio](docs/audio.md), [controls](docs/controls.md), [menus](docs/menu.md), [reports and logs](docs/logs.md), [install](docs/install.md).
 
 ## Credits
 
@@ -133,7 +131,14 @@ Please don't attach the report's `.zip` or its `save` folder: they hold your sav
 - **[Claude Code](https://claude.com/claude-code)** (Anthropic's AI coding assistant) wrote most of the port's code, tools and docs.
 - **[xboxrecomp](https://github.com/sp00nznet/xboxrecomp)** by sp00nz: the recompiler and Xbox runtime the port is built on. Parts of its sound and graphics code derive from **[xemu](https://github.com/xemu-project/xemu)**.
 - **[SDL](https://github.com/libsdl-org/SDL)** for controllers, and **[LLVM](https://llvm.org)** (clang and lld), which builds the game on your PC.
+- **The Collective**, **Electronic Arts** and **Fox Interactive** made and published the original game.
 
 ## Legal
 
-This is an unofficial fan project, not affiliated with or endorsed by The Collective, Electronic Arts, Fox Interactive or Microsoft. *Buffy the Vampire Slayer* and all related names and characters belong to their owners. No game material is included: no disc image, game data or game code, original or translated; the pictures above show the port running and what they show belongs to the game's owners. The port's own code is under the [MIT licence](LICENSE): use it and change it freely, and keep the credit. The recompiler toolkit in `xboxrecomp/` keeps its own MIT licence, with the parts named in its `NOTICE` under LGPL-2.1-or-later.
+This is an unofficial fan project, not affiliated with or endorsed by The Collective, Electronic Arts, Fox Interactive or Microsoft. *Buffy the Vampire Slayer*, its logo and all related names, characters and trademarks belong to their owners.
+
+No disc image, game data or game code is in this repository or in the [releases](../../releases), original or translated. The logo and pictures above identify the game and show the port running; what they show belongs to the game's owners and is not licensed here.
+
+The port's own work is under the [MIT licence](LICENSE). The recompiler toolkit in `xboxrecomp/` keeps its own MIT licence, with the parts named in its `NOTICE` under LGPL-2.1-or-later.
+
+**For developers:** [building from source](docs/BUILDING.md), and notes on [graphics](docs/graphics.md), [audio](docs/audio.md), [controls](docs/controls.md), [menus](docs/menu.md), [reports and logs](docs/logs.md) and [install](docs/install.md).
