@@ -15,7 +15,7 @@ Written 22 Nov 2026, from the notes each area keeps in this folder. Those notes 
 | **7. Fullscreen, borderless, windowed** | 🔧 In. Switching between them hasn't been checked by hand. |
 | **8. Report a Problem** that records what the player did | ✅ In. Hidden runs only. |
 | **9. PC pages in the game's own menus** | ✅ Exit, Graphics, PC Audio, PC Controls, Memory, Report a Problem. Hidden runs only. |
-| **10. Easy install** from the player's disc image | 🔧 Three releases out (v0.0.3 is the newest). Installing and updating have only been tried on the developer's PC. |
+| **10. Easy install** from the player's disc image | 🔧 Four releases out (v0.0.4 is the newest). Installing and updating have only been tried on the developer's PC. |
 | **11. Memory view** | ✅ In. |
 
 ## What works

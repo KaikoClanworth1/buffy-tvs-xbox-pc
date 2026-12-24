@@ -225,6 +225,7 @@ Every step that publishes something (5 to 8) needs the owner's go-ahead for that
 | [v0.0.1](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.1) | 22 Nov 2026 | `76b5d42` (tag `v0.0.1`) | `Buffy-the-Vampire-Slayer-PC-v0.0.1-Windows-x64.zip`, 105,728,746 bytes | `5cbb112c84310e07ea5dfde0145809591f5b652477dcdf19b0fc9d43b5578ffd` |
 | [v0.0.2](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.2) | 1 Dec 2026 | `835d40d` (tag `v0.0.2`) | `Buffy-the-Vampire-Slayer-PC-v0.0.2-Windows-x64.zip`, 105,015,455 bytes | `ab7b3f73f2bba7fe5caabff54953290945d78a234edbab6fe50add8e871a5258` |
 | [v0.0.3](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.3) | 16 Dec 2026 | `0837978` (tag `v0.0.3`) | `Buffy-the-Vampire-Slayer-PC-v0.0.3-Windows-x64.zip`, 105,107,441 bytes | `a948bb22763b1556e915d6ea39488a9dd34cb7cf073fc4c838b0d86548ddd0e7` |
+| [v0.0.4](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.4) | 24 Dec 2026 | `c2e21f1` (tag `v0.0.4`) | `Buffy-the-Vampire-Slayer-PC-v0.0.4-Windows-x64.zip`, 105,578,104 bytes | `9ebd56320f7bf8f753ee1e82892910563a420679e7d5d581f0c5d5374ddcea46` |
 
 **22 Nov 2026: the repository was made public and v0.0.1 published**, on the owner's go-ahead (relayed, then
 confirmed by the owner in the GitHub session: "Yes, go public"). The zip is Extras' (`docs/AREAS.md`, "The
@@ -283,6 +284,23 @@ frozen `btvs_translate.exe` (same `Translate` id, so an update keeps the transla
   (C0000409) with v0.0.3's published notes (3,279 characters), and with notes of 1,012 characters from a local
   address it updated to 0.0.3 (36 s; the game's code fitted and was not built again).
 - Not tested: pressing Send by hand, sending from inside a level, the Update... button, the RecompLauncher app.
+
+**24 Dec 2026: v0.0.4 published** (achievements and the rest of `docs/achievements.md`; the Update button's fix),
+on the owner's word ("Yes, release v0.0.4"). Notes of 1,188 characters.
+
+- Before publishing: the package check passed (278 files); the released v0.0.3 launcher's **Update...** button,
+  pressed by a script on a hidden desktop, took this zip from a local address: 246 s, the game's code built
+  again, `btvs_settings.ini` and a marker in `XboxData\HardDisk` untouched, and the updated game, hidden,
+  unlocked achievement 1 in the library's test mode; a fresh install from the disc image (exit code 0, 17 min at
+  idle priority), then that game hidden in `m03_cemetery_1` (exit code 0, the secret counter answered).
+- After publishing, without a sign-in: the download's SHA-256 is right, `releases/latest` leads to v0.0.4, and the
+  released v0.0.3 launcher offers 0.0.4 and asks its question in the window (answered No).
+- The achievement list was entered in RecompLauncher's developer hub (classic view, the game's Achievements box),
+  with Live ticked. The site answered "Saved. It's live for testers now. We take a quick look at every list too."
+- A trap in the tests, not a fault for players: a game folder that has a `build` folder of an older kit in it
+  (left by an earlier test that updated from inside the game folder) makes the launcher in that folder say the
+  game is not built. An install never puts `build` there.
+- Not tested: anything inside the RecompLauncher app (achievements, its settings page, the disc check, Big Picture).
 
 Noticed in the zip of v0.0.1: its entries are named with backslashes (`Buffy the Vampire Slayer PC\Buffy
 Launcher.exe`). Windows' own unpacking handles that (Extras' test used it); other unpackers, RecompLauncher's

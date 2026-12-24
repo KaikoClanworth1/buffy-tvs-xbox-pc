@@ -24,7 +24,7 @@ Also sent: where the player is ("Cemetery"), that a saved game or checkpoint was
 
 `docs/achievements.json`, 16 achievements, 225 points: one for each of the twelve missions, one for finishing the
 game, and three for secrets and for a level without dying. The list that counts is the one on recomplauncher.com:
-RecompLauncher's team checks a list before it shows. **It has not been sent to them yet.**
+RecompLauncher's team looks at every list. It was entered in the developer hub on 24 Dec 2026 and is live for testers.
 
 The mission names in it come from the map files' names (`m05_sunken_1` is "Sunken Church"), not from the game's
 own text, and need a look by someone who has played the game.
