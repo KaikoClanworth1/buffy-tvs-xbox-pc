@@ -1,0 +1,150 @@
+{
+ "format": 1,
+ "game": "buffy-tvs-xbox-pc",
+ "source": "events",
+ "console": "xbox",
+ "versions": ">=0.0.4",
+ "achievements": [
+  {
+   "id": 1,
+   "title": "Slayer Before Slayers",
+   "description": "Finish the Spanish Mission",
+   "points": 5,
+   "type": "progression",
+   "event": "mission_00",
+   "icon": "castle"
+  },
+  {
+   "id": 2,
+   "title": "School Hard",
+   "description": "Finish Sunnydale High",
+   "points": 5,
+   "type": "progression",
+   "event": "mission_01",
+   "icon": "book"
+  },
+  {
+   "id": 3,
+   "title": "Night Out",
+   "description": "Finish the Bronze",
+   "points": 5,
+   "type": "progression",
+   "event": "mission_02",
+   "icon": "moon"
+  },
+  {
+   "id": 4,
+   "title": "Grave Business",
+   "description": "Finish the Cemetery",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_03",
+   "icon": "skull"
+  },
+  {
+   "id": 5,
+   "title": "Rest in Pieces",
+   "description": "Finish the Mausoleum",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_04",
+   "icon": "key"
+  },
+  {
+   "id": 6,
+   "title": "Lie to Me",
+   "description": "Finish the Sunken Church",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_05",
+   "icon": "flame"
+  },
+  {
+   "id": 7,
+   "title": "Home Invasion",
+   "description": "Finish the Mansion",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_06",
+   "icon": "castle"
+  },
+  {
+   "id": 8,
+   "title": "Dead in the Water",
+   "description": "Finish the Docks",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_07",
+   "icon": "shield"
+  },
+  {
+   "id": 9,
+   "title": "After Hours",
+   "description": "Finish Sunnydale High at night",
+   "points": 10,
+   "type": "progression",
+   "event": "mission_08",
+   "icon": "book"
+  },
+  {
+   "id": 10,
+   "title": "Trial by Fire",
+   "description": "Finish the Foundry",
+   "points": 25,
+   "type": "progression",
+   "event": "mission_09",
+   "icon": "flame"
+  },
+  {
+   "id": 11,
+   "title": "Old Friends",
+   "description": "Finish the return to the Sunken Church",
+   "points": 25,
+   "type": "progression",
+   "event": "mission_10",
+   "icon": "skull"
+  },
+  {
+   "id": 12,
+   "title": "Restless",
+   "description": "Finish the Dream Realm",
+   "points": 25,
+   "type": "progression",
+   "event": "mission_11",
+   "icon": "sparkles"
+  },
+  {
+   "id": 13,
+   "title": "Prophecy Girl",
+   "description": "Finish the game",
+   "points": 50,
+   "type": "win",
+   "event": "game_done",
+   "icon": "crown"
+  },
+  {
+   "id": 20,
+   "title": "Something Hidden",
+   "description": "Find a secret in any level",
+   "points": 5,
+   "event": "secret_found",
+   "icon": "secret"
+  },
+  {
+   "id": 21,
+   "title": "Nothing Gets Past You",
+   "description": "Find every secret in one level",
+   "points": 10,
+   "event": "secrets_map",
+   "icon": "map"
+  },
+  {
+   "id": 22,
+   "title": "Untouchable",
+   "description": "Play a level from its start to its end without dying",
+   "points": 10,
+   "event": "map_no_death",
+   "icon": "heart"
+  }
+ ]
+}

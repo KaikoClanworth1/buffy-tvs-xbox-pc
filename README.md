@@ -77,6 +77,7 @@ The launcher copies the game's files from your disc image and builds the game on
 - ✅ **Every button can be changed**, and the button pictures in the game follow the device you use.
 - ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls*, *Memory* and *Report a Problem*, and *Exit* on the main menu.
 - ✅ **A launcher** that installs, builds and updates the game, and keeps your saves and settings.
+- 🔧 **In [RecompLauncher](https://recomplauncher.com/game/buffy-tvs-xbox-pc)**: one-click setup and save backups today. Settings on the game's page and **achievements** come with the next version.
 
 **Updates.** When a newer version is out, the launcher says so and shows **Update...**. Nothing is downloaded until you press it and agree. Your saves and settings stay.
 
@@ -130,6 +131,7 @@ Would you rather do it by hand? **Save Only**, or **F12** while playing, keeps t
 - **KaikoClanworth**: project lead, direction and testing.
 - **[Claude Code](https://claude.com/claude-code)** (Anthropic's AI coding assistant) wrote most of the port's code, tools and docs.
 - **[xboxrecomp](https://github.com/sp00nznet/xboxrecomp)** by sp00nz: the recompiler and Xbox runtime the port is built on. Parts of its sound and graphics code derive from **[xemu](https://github.com/xemu-project/xemu)**.
+- **[Recomp Achievements](https://github.com/elripalda/RecompAchievements)** by Ripalda, for achievements in RecompLauncher.
 - **[SDL](https://github.com/libsdl-org/SDL)** for controllers, and **[LLVM](https://llvm.org)** (clang and lld), which builds the game on your PC.
 - **The Collective**, **Electronic Arts** and **Fox Interactive** made and published the original game.
 
@@ -139,6 +141,6 @@ This is an unofficial fan project, not affiliated with or endorsed by The Collec
 
 No disc image, game data or game code is in this repository or in the [releases](../../releases), original or translated. The logo and pictures above identify the game and show the port running; what they show belongs to the game's owners and is not licensed here.
 
-The port's own work is under the [MIT licence](LICENSE). The recompiler toolkit in `xboxrecomp/` keeps its own MIT licence, with the parts named in its `NOTICE` under LGPL-2.1-or-later.
+The port's own work is under the [MIT licence](LICENSE). The recompiler toolkit in `xboxrecomp/` keeps its own MIT licence, with the parts named in its `NOTICE` under LGPL-2.1-or-later. Recomp Achievements keeps [its own licence](port/third_party/rl_achievements/LICENSE).
 
 **For developers:** [building from source](docs/BUILDING.md), and notes on [graphics](docs/graphics.md), [audio](docs/audio.md), [controls](docs/controls.md), [menus](docs/menu.md), [reports and logs](docs/logs.md) and [install](docs/install.md).

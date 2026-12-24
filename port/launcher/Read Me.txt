@@ -139,4 +139,10 @@ owners of the game. No game material is included.
 Other people's work in this download, each under its own licence:
 SDL3.dll (controllers; zlib licence, SDL3-LICENSE.txt) and, in "build",
 clang and lld-link from the LLVM project (Apache-2.0 with LLVM exceptions,
-build\llvm\LICENSE.TXT).
+build\llvm\LICENSE.TXT). buffy_tvs.exe contains Recomp Achievements by Ripalda
+(github.com/elripalda/RecompAchievements, its own licence), which uses
+rcheevos by RetroAchievements and cJSON by Dave Gamble (both MIT).
+
+Achievements: started from RecompLauncher (recomplauncher.com), the game
+tells it which missions you finish and which secrets you find. Started any
+other way, nothing is sent anywhere.

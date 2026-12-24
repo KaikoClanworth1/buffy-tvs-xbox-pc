@@ -2,33 +2,91 @@
   "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
   "format": 1,
   "name": "Buffy the Vampire Slayer PC Port",
+  "repo": "KaikoClanworth1/buffy-tvs-xbox-pc",
   "inputs": [
     {
       "id": "game",
       "label": "Your Buffy the Vampire Slayer (2002) game for the original Xbox, European (PAL) release: a disc image (.iso or .xiso).",
       "role": "game",
       "formats": [
-        { "type": "file", "extensions": ["iso", "xiso"] }
-      ]
+        {
+          "type": "file",
+          "extensions": [
+            "iso",
+            "xiso"
+          ]
+        }
+      ],
+      "help": "The North American release and the PlayStation 2 and GameCube games won't work.",
+      "check": {
+        "xdvdfs": "default.xbe"
+      }
     }
   ],
   "prepare": {
-    "program": ["Buffy Launcher.exe"],
-    "args": ["--install", "{input:game}", "{install}/Game", "--quiet"],
+    "program": [
+      "Buffy Launcher.exe"
+    ],
+    "args": [
+      "--install",
+      "{input:game}",
+      "{install}/Game",
+      "--quiet"
+    ],
     "label": "Installing the game from your disc image and building it on your PC (about 8 minutes; the compiler comes with the download)",
     "timeout": 7200,
     "version": "RELEASE_VERSION",
-    "done": ["{install}/Game/buffy_tvs.exe", "{install}/Game/btvs_game.ok"]
+    "done": [
+      "{install}/Game/buffy_tvs.exe",
+      "{install}/Game/btvs_game.ok"
+    ]
   },
+  "config": [
+    {
+      "id": "main",
+      "format": "ini",
+      "file": [
+        {
+          "path": "{install}/Game/btvs_settings.ini"
+        }
+      ]
+    }
+  ],
   "start": {
-    "program": ["Game/buffy_tvs.exe"]
+    "program": [
+      "Game/buffy_tvs.exe"
+    ]
   },
-  "saves": ["{install}/Game/XboxData/HardDisk", "{install}/Game/btvs_settings.ini"],
+  "saves": [
+    "{install}/Game/XboxData/HardDisk",
+    "{install}/Game/btvs_settings.ini"
+  ],
   "folders": {
-    "saves": [{ "path": "{install}/Game/XboxData/HardDisk" }],
-    "logs": [{ "path": "{install}/Game" }],
-    "reports": [{ "path": "{install}/Game/reports" }],
-    "crashes": [{ "path": "{install}/Game/crashes" }]
+    "saves": [
+      {
+        "path": "{install}/Game/XboxData/HardDisk"
+      }
+    ],
+    "logs": [
+      {
+        "path": "{install}/Game"
+      }
+    ],
+    "reports": [
+      {
+        "path": "{install}/Game/reports"
+      }
+    ],
+    "crashes": [
+      {
+        "path": "{install}/Game/crashes"
+      }
+    ],
+    "game": [
+      {
+        "path": "{install}/Game"
+      }
+    ]
   },
   "exit_codes": {
     "1": "Installing or building the game failed, or the disc image isn't the European (PAL) release of Buffy the Vampire Slayer (Xbox, 2002) this port supports. The details are in install_log.txt in the Game folder. Setting up again carries on where it stopped.",
@@ -38,7 +96,312 @@
     "graphics": "d3d11"
   },
   "actions": [
-    { "id": "saves", "label": "Saves", "help": "Your saved games.", "open": "saves" },
-    { "id": "reports", "label": "Problem reports", "help": "Folders made with Report a Problem or F12.", "open": "reports" }
-  ]
+    {
+      "id": "saves",
+      "label": "Saves",
+      "help": "Your saved games.",
+      "open": "saves"
+    },
+    {
+      "id": "reports",
+      "label": "Problem reports",
+      "help": "Folders made with Report a Problem or F12.",
+      "open": "reports"
+    }
+  ],
+  "settings": [
+    {
+      "id": "window",
+      "label": "Window",
+      "help": "Borderless is a window that covers the screen.",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Borderless",
+          "set": {
+            "display/mode": "1"
+          }
+        },
+        {
+          "label": "Windowed",
+          "set": {
+            "display/mode": "0"
+          }
+        },
+        {
+          "label": "Fullscreen",
+          "set": {
+            "display/mode": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "display/mode": "1"
+      }
+    },
+    {
+      "id": "resolution",
+      "label": "Resolution",
+      "help": "The size the game is drawn at. Desktop uses your screen's own size.",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Desktop",
+          "set": {
+            "display/width": "0",
+            "display/height": "0"
+          }
+        },
+        {
+          "label": "720p",
+          "set": {
+            "display/width": "1280",
+            "display/height": "720"
+          }
+        },
+        {
+          "label": "1080p",
+          "set": {
+            "display/width": "1920",
+            "display/height": "1080"
+          }
+        },
+        {
+          "label": "1440p",
+          "set": {
+            "display/width": "2560",
+            "display/height": "1440"
+          }
+        },
+        {
+          "label": "4K",
+          "set": {
+            "display/width": "3840",
+            "display/height": "2160"
+          }
+        },
+        {
+          "label": "640 × 480 (4:3)",
+          "set": {
+            "display/width": "640",
+            "display/height": "480"
+          }
+        },
+        {
+          "label": "1280 × 960 (4:3)",
+          "set": {
+            "display/width": "1280",
+            "display/height": "960"
+          }
+        },
+        {
+          "label": "1920 × 1440 (4:3)",
+          "set": {
+            "display/width": "1920",
+            "display/height": "1440"
+          }
+        }
+      ],
+      "defaults": {
+        "display/width": "0",
+        "display/height": "0"
+      }
+    },
+    {
+      "id": "widescreen",
+      "label": "Picture",
+      "help": "Widescreen shows more at the sides in the levels. Menus and movies stay 4:3.",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Original 4:3",
+          "set": {
+            "display/widescreen": "0"
+          }
+        },
+        {
+          "label": "Widescreen",
+          "set": {
+            "display/widescreen": "1"
+          }
+        },
+        {
+          "label": "Stretched",
+          "set": {
+            "display/widescreen": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "display/widescreen": "0"
+      }
+    },
+    {
+      "id": "vsync",
+      "label": "VSync",
+      "help": "Waits for the screen, so the picture doesn't tear.",
+      "group": "Display",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "display/vsync": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "display/vsync": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "display/vsync": "1"
+      }
+    },
+    {
+      "id": "fps",
+      "label": "FPS limit",
+      "help": "The most frames a second the game draws.",
+      "group": "Performance",
+      "choices": [
+        {
+          "label": "60",
+          "set": {
+            "display/fps_limit": "60"
+          }
+        },
+        {
+          "label": "30",
+          "set": {
+            "display/fps_limit": "30"
+          }
+        },
+        {
+          "label": "90",
+          "set": {
+            "display/fps_limit": "90"
+          }
+        },
+        {
+          "label": "120",
+          "set": {
+            "display/fps_limit": "120"
+          }
+        },
+        {
+          "label": "144",
+          "set": {
+            "display/fps_limit": "144"
+          }
+        },
+        {
+          "label": "165",
+          "set": {
+            "display/fps_limit": "165"
+          }
+        },
+        {
+          "label": "240",
+          "set": {
+            "display/fps_limit": "240"
+          }
+        },
+        {
+          "label": "No limit",
+          "set": {
+            "display/fps_limit": "0"
+          }
+        }
+      ],
+      "defaults": {
+        "display/fps_limit": "60"
+      }
+    },
+    {
+      "id": "showfps",
+      "label": "Overlay",
+      "help": "A frame rate counter in the corner, or the full overlay with memory and timings.",
+      "group": "Performance",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "display/show_fps": "0"
+          }
+        },
+        {
+          "label": "Frame rate",
+          "set": {
+            "display/show_fps": "1"
+          }
+        },
+        {
+          "label": "Everything",
+          "set": {
+            "display/show_fps": "2"
+          }
+        }
+      ],
+      "defaults": {
+        "display/show_fps": "0"
+      }
+    },
+    {
+      "id": "invert",
+      "label": "Invert look",
+      "help": "Flips the camera's up and down.",
+      "group": "Game",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "controls/invert_y": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "controls/invert_y": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "controls/invert_y": "0"
+      }
+    },
+    {
+      "id": "rumble",
+      "label": "Rumble",
+      "help": "The controller's vibration.",
+      "group": "Game",
+      "choices": [
+        {
+          "label": "Off",
+          "set": {
+            "controls/rumble": "0"
+          }
+        },
+        {
+          "label": "On",
+          "set": {
+            "controls/rumble": "1"
+          }
+        }
+      ],
+      "defaults": {
+        "controls/rumble": "1"
+      }
+    }
+  ],
+  "system": {
+    "windows": {
+      "version": "10"
+    },
+    "minimum": {
+      "os": "Windows 10 or 11, 64-bit",
+      "gpu": "A graphics card with Direct3D 11",
+      "storage": "About 3.5 GB while it installs, 2.4 GB afterwards"
+    }
+  }
 }

@@ -450,6 +450,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
     /* Step 7: Call the recompiled entry point */
     btvs_crash_test_now();  /* BTVS_TEST_CRASH=1 */
     btvs_log("boot", "starting the game");
+    {
+        void btvs_ach_start(void);
+        btvs_ach_start();           /* Recomp Achievements, under RecompLauncher (btvs_achievements.c) */
+    }
     btvs_trail("game_start", NULL);
 
 #ifdef BTVS_GRAPHICS
@@ -466,6 +470,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance,
 
     btvs_log("boot", "the game returned; cleaning up");
     btvs_trail("exit", NULL);
+    {
+        void btvs_ach_stop(void);
+        btvs_ach_stop();
+    }
 
     /* Cleanup */
     xbox_kernel_shutdown();

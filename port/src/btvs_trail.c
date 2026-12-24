@@ -29,6 +29,13 @@
 long xbox_HangMonitorFrames(void);
 void btvs_trail_start_watch(void);
 
+/* Recomp Achievements (btvs_achievements.c) hears of the same things. */
+void btvs_ach_frame(void);
+void btvs_ach_level_loaded(const char *map);
+void btvs_ach_level_done(const char *map);
+void btvs_ach_death(void);
+void btvs_ach_hook_secret(void);
+
 /* Controls' recorder has no "write what you have" call yet: a stand-in until
  * it does (its file is complete at btvs_input_record_end). */
 void btvs_input_record_flush(void);
@@ -545,6 +552,7 @@ static void hook_GameFrame(void)
     first_time(&seen, "TGameManagerImplementation::Frame (the once-a-frame tick)");
     xbox_HangMonitorBeat();
     btvs_frame_tick();
+    btvs_ach_frame();
 }
 
 static void hook_Map_Loaded(void)
@@ -554,6 +562,7 @@ static void hook_Map_Loaded(void)
     first_time(&seen, "TManager_Buffy::Map_Loaded");
     note_level("Map_Loaded");
     btvs_trail("level_loaded", "name=%s", s_seen_level);
+    btvs_ach_level_loaded(s_seen_level);
     s_level_loaded_at = btvs_uptime();
 }
 
@@ -562,8 +571,10 @@ static void hook_Map_Completed(void)
     static volatile LONG seen;
     first_time(&seen, "TManager_Buffy::Map_Completed");
     /* (also called when a new game leaves the menus: no level then) */
-    if (s_seen_level[0])
+    if (s_seen_level[0]) {
         btvs_trail("level_done", "name=%s", s_seen_level);
+        btvs_ach_level_done(s_seen_level);
+    }
     TManager_Buffy_Map_Completed_0023CC20();
     btvs_trail("save", "why=%s", s_seen_level[0] ? "level completed" : "leaving the menus");
 }
@@ -595,6 +606,7 @@ static void hook_DieAsPlayer(void)
     first_time(&seen, "ICharacterBtvS::DieAsPlayer");
     btvs_game_player(pos, &health);
     btvs_trail("death", "level=%s x=%.2f y=%.2f z=%.2f", s_seen_level, pos[0], pos[1], pos[2]);
+    btvs_ach_death();
     ICharacterBtvS_DieAsPlayer_00206010();
 }
 
@@ -655,6 +667,7 @@ btvs_guest_fn btvs_trail_lookup(uint32_t va)
     case 0x001D9A70u: return hook_CutsceneStop;
     case 0x001D94B0u: return hook_UserWantsSkip;
     case 0x000ED520u: return hook_AutoSave;
+    case 0x0023C7A0u: return btvs_ach_hook_secret;
     case 0x00024B50u: return btvs_exact_hook_input_update;
     case 0x00024E90u: return btvs_exact_hook_input_poll;
     case 0x000A61E0u: return btvs_objlog_hook_object_tick;

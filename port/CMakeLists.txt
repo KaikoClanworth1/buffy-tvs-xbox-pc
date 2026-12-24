@@ -86,6 +86,7 @@ set(GAME_SOURCES
     src/btvs_report_replay.c
     src/btvs_report_exact.c
     src/btvs_ports.c            # sends a report to the developer (also in the launcher)
+    src/btvs_achievements.c     # Recomp Achievements, under RecompLauncher (docs/achievements.md)
     src/btvs_objlog.c
 )
 # Graphics area. Its files hook functions named in src/manual_functions.json,
@@ -137,9 +138,14 @@ if(BTVS_GRAPHICS)
     target_compile_definitions(${PROJECT_NAME} PRIVATE BTVS_GRAPHICS=1)
 endif()
 
+# Recomp Achievements: the library a game reports achievements to RecompLauncher with
+# (third_party/rl_achievements, its own licence; src/btvs_achievements.c uses it).
+add_subdirectory(third_party/rl_achievements/sdk ${CMAKE_BINARY_DIR}/rl_achievements EXCLUDE_FROM_ALL)
+
 target_link_libraries(${PROJECT_NAME} PRIVATE
     btvs_recomp
     xboxrecomp
+    rl_achievements
     d3d11 dxgi dxguid xinput winmm dbghelp pdh
 )
 

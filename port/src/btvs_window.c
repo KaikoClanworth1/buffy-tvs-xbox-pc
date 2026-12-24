@@ -96,6 +96,7 @@ static void apply(void)
     int w = btvs_setting_int("display", "width", 0), h = btvs_setting_int("display", "height", 0);
     int vsync = btvs_setting_int("display", "vsync", 1);
     int wide = btvs_setting_int("display", "widescreen", 0);
+    const char *rl_mode = getenv("RECOMPLAUNCHER_MODE");
     int dw = GetSystemMetrics(SM_CXSCREEN), dh = GetSystemMetrics(SM_CYSCREEN);
     if (btvs_window_hidden()) {
         if (w <= 0 || h <= 0) { w = 640; h = 480; }
@@ -104,6 +105,9 @@ static void apply(void)
     }
     if (w <= 0 || h <= 0) { w = dw; h = dh; }
     if (mode < 0 || mode > 2) mode = 1;
+    /* RecompLauncher's Big Picture mode (a controller, a TV): never a small window */
+    if (mode == 0 && rl_mode && !strcmp(rl_mode, "bigpicture") && !btvs_window_hidden())
+        mode = 1;
     /* The game draws a 4:3 picture. Shown as 4:3 it is drawn at that shape
      * (the height asked for, 4/3 as wide), so nothing is drawn only to be
      * squeezed; 16:9 and stretch use the whole size. */

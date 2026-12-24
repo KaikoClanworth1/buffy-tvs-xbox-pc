@@ -28,6 +28,7 @@ Written 22 Nov 2026, from the notes each area keeps in this folder. Those notes 
 - **Report a Problem** (*Options*, the pause menu, or F12): a folder in `reports` with a picture, the log, the last things the player did, the settings and an input recording. A developer can start the game straight back at that spot from it. Crashes and hangs write their own reports into `crashes`.
 - **Memory page**: the PC's memory and video memory, how much the game uses, and the game's own heap.
 - **The launcher**: checks the disc image, copies the game's files, translates the game's code, compiles it with the compiler that comes in the download, and prepares the shaders. 7 minutes 38 seconds on the developer's PC with four processors. A stopped install carries on where it stopped. At install it also makes the game's icon from the disc.
+- **Achievements in RecompLauncher** (after v0.0.3, not released): the game reports finished missions, the finished game, secrets and a level without dying. Checked in hidden runs with the library's test mode only; nothing has been tried inside RecompLauncher, and the list has not been sent to its team (`docs/achievements.md`).
 
 ## What doesn't yet
 

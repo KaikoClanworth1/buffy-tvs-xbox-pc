@@ -303,7 +303,7 @@ What was sent:
   `Buffy-the-Vampire-Slayer-PC-v*-Windows-x64.zip` (found by the site in v0.0.1).
 - Easy Setup: the site found `recomplauncher.json` in the v0.0.1 zip ("Yes, found in v0.0.1"); settings in
   the launcher: no.
-- Achievements: not yet. Ticks: Widescreen, 4K, 60 FPS, 120 FPS and up, Unlocked frame rate, Controller
+- Achievements: not yet (24 Dec: built into the source after v0.0.3, `docs/achievements.md`; the list is entered in the developer hub, under the game's Achievements box, and RecompLauncher's team checks it). Ticks: Widescreen, 4K, 60 FPS, 120 FPS and up, Unlocked frame rate, Controller
   support, Keyboard and mouse. AI-assisted: yes (code, writing).
 - Summary, description, what players need and credits: the texts above, with the release's measured
   numbers (2.4 GB, 1 GB more while building, 8 to 10 minutes).
