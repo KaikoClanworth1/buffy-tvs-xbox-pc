@@ -77,7 +77,7 @@ The launcher copies the game's files from your disc image and builds the game on
 - ✅ **Every button can be changed**, and the button pictures in the game follow the device you use.
 - ✅ **PC options in the game's own menu**: *Options → Graphics*, *PC Audio*, *PC Controls*, *Memory* and *Report a Problem*, and *Exit* on the main menu.
 - ✅ **A launcher** that installs, builds and updates the game, and keeps your saves and settings.
-- 🔧 **In [RecompLauncher](https://recomplauncher.com/game/buffy-tvs-xbox-pc)**: one-click setup and save backups today. Settings on the game's page and **achievements** come with the next version.
+- 🔧 **In [RecompLauncher](https://recomplauncher.com/game/buffy-tvs-xbox-pc)**: one-click setup, save backups, settings on the game's page and **achievements**. New in version 0.0.4 and not yet tried inside RecompLauncher.
 
 **Updates.** When a newer version is out, the launcher says so and shows **Update...**. Nothing is downloaded until you press it and agree. Your saves and settings stay.
 

@@ -1,6 +1,6 @@
 # Achievements in RecompLauncher
 
-Added 24 Dec 2026, after v0.0.3. Not in a release yet.
+Since v0.0.4 (24 Dec 2026).
 
 Started from [RecompLauncher](https://recomplauncher.com/game/buffy-tvs-xbox-pc), the game tells it what the player
 has done, and RecompLauncher shows the achievements and keeps them. Started any other way, the library does
