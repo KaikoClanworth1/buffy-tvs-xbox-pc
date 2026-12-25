@@ -169,6 +169,7 @@ enum { MENU_MAIN = 1, MENU_OPTIONS = 4, MENU_PAUSE = 9 };
 
 /* our control ids (the game's stop at 215) */
 #define ID_EXIT         0x7001
+#define ID_CREDIT       0x7003
 #define ID_PAUSE_REPORT 0x7002
 #define ID_ENTRY0       0x7010      /* Options list: + page */
 #define ID_HEADING      0x70FF
@@ -1249,6 +1250,13 @@ static void hook_main_onload(void)
     /* the game's lines: Start 170, Load 230, Options 290, Extras 348 */
     add_button(menu, like, ID_EXIT, 69, 406, (int)MEM32(like + C_W), (int)MEM32(like + C_H), 0, 0, "Exit");
     btvs_log("menu", "main menu: Exit added");
+    {   /* who made the port, small, bottom right; the selection passes over it */
+        uint32_t small = font_resource(4);
+        int x = atoi(getenv("BTVS_MENU_CREDIT_X") ? getenv("BTVS_MENU_CREDIT_X") : "448");
+        int y = atoi(getenv("BTVS_MENU_CREDIT_Y") ? getenv("BTVS_MENU_CREDIT_Y") : "440");
+        if (!small) small = MEM32(like + B_FONT_OFF);
+        show(add_button(menu, like, ID_CREDIT, x, y, 180, 20, small, small, "By Kaiko Clanworth"), 1, 0);
+    }
 }
 
 static void hook_main_onmessage(void)
