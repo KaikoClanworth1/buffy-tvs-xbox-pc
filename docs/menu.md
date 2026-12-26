@@ -257,4 +257,4 @@ the top of `btvs_settings.h`.
 
 ## "By Kaiko Clanworth" on the main menu (25 Dec 2026)
 
-A line of the game's small text at the bottom right of the main menu (`hook_main_onload`, id `ID_CREDIT`, x 448, y 440 of the 640x480 menu). The selection passes over it. Seen in a hidden run at 1920x1080; `BTVS_MENU_CREDIT_X` / `_Y` move it for a test. After v0.0.4, so not in a release yet.
+A line of the game's small text at the bottom right of the main menu (`hook_main_onload`, id `ID_CREDIT`, x 448, y 440 of the 640x480 menu). The selection passes over it. Seen in a hidden run at 1920x1080; `BTVS_MENU_CREDIT_X` / `_Y` move it for a test. In releases since v0.0.5; seen there at 640x480 (4:3) too.

@@ -226,6 +226,7 @@ Every step that publishes something (5 to 8) needs the owner's go-ahead for that
 | [v0.0.2](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.2) | 1 Dec 2026 | `835d40d` (tag `v0.0.2`) | `Buffy-the-Vampire-Slayer-PC-v0.0.2-Windows-x64.zip`, 105,015,455 bytes | `ab7b3f73f2bba7fe5caabff54953290945d78a234edbab6fe50add8e871a5258` |
 | [v0.0.3](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.3) | 16 Dec 2026 | `0837978` (tag `v0.0.3`) | `Buffy-the-Vampire-Slayer-PC-v0.0.3-Windows-x64.zip`, 105,107,441 bytes | `a948bb22763b1556e915d6ea39488a9dd34cb7cf073fc4c838b0d86548ddd0e7` |
 | [v0.0.4](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.4) | 24 Dec 2026 | `c2e21f1` (tag `v0.0.4`) | `Buffy-the-Vampire-Slayer-PC-v0.0.4-Windows-x64.zip`, 105,578,104 bytes | `9ebd56320f7bf8f753ee1e82892910563a420679e7d5d581f0c5d5374ddcea46` |
+| [v0.0.5](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.5) | 26 Dec 2026 | `b1e99d5` (tag `v0.0.5`) | `Buffy-the-Vampire-Slayer-PC-v0.0.5-Windows-x64.zip`, 105,616,891 bytes | `6a3d0b216c0165e7f2f26a8a87beb841e989c210b7f8f9972aee4c233faa2041` |
 
 **22 Nov 2026: the repository was made public and v0.0.1 published**, on the owner's go-ahead (relayed, then
 confirmed by the owner in the GitHub session: "Yes, go public"). The zip is Extras' (`docs/AREAS.md`, "The
@@ -397,3 +398,14 @@ In `docs/AREAS.md`, to Extras: the stale key table and "early development build"
 `port/launcher/Read Me.txt`; `recomplauncher.json` in the zip; the zip's name; `progress` lines and
 separate exit codes for `--install`; a licence file for SDL in the release; the release conventions above
 for the updater.
+
+**26 Dec 2026: v0.0.5 published** (the credit on the main menu, `docs/menu.md`), on the owner's word
+("release v0.0.5 with the credit"). Notes of 802 characters.
+
+- Before publishing: the package check passed (278 files). The released v0.0.4 launcher's **Update...** button,
+  pressed by a script on a hidden desktop, took this zip from a local address: 256 s, the game's code built
+  again, the settings file's checksum and a marker in the saves folder unchanged. A fresh install from the disc
+  image ended with code 0 (405 s). Both copies then ran hidden with code 0 and their frame dumps show the
+  credit on the main menu (4:3, 640x480).
+- After publishing, without a sign-in: the download's SHA-256 is right, `releases/latest` leads to v0.0.5, and a
+  released v0.0.4 launcher offers 0.0.5 and asks its question in the window (answered No).
