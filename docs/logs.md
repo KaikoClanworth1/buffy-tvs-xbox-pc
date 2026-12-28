@@ -53,6 +53,8 @@ once per stall, three a run at most: the toolkit's "where is the game thread" re
 every thread), the trail and memory. `BTVS_BOOT_HANG_SECS` (90): no first frame at all. The game is left running.
 A long level load without frames would produce one too: it is only a file.
 
+Test aid for a spot that needs an item: `BTVS_TEST_GIVE=<item>` (`Crossbow`; `BTVS_TEST_GIVE_AT=<seconds after the level is up>`, default 6) gives the player the item through the game's own `TScriptFunction_Item::Inventory_Add` (`btvs_trail.c`). With `BTVS_MAP` and a report's `replay.txt` (position only) this got a test run to the bell tower of `m00_spanishmission_2` with the crossbow, for the report of 27 Dec (first-person aim did not move: the translator read 80-bit constants as floats, so the C runtime's `asin(1)` was 0; fixed in the lifter, v0.0.6).
+
 Test aids: `BTVS_TEST_CRASH=1` crashes on the game thread just before the game starts (the test puts two guest
 return addresses on the guest stack so the report has something to name); `BTVS_TEST_CRASH=<seconds>` crashes a
 helper thread later.

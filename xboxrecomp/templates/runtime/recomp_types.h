@@ -402,6 +402,37 @@ void recomp_trace_esp(const char *name, const char *tag);
 #define MEMF(addr)   (*(volatile float    *)XBOX_PTR(addr))
 #define MEMD(addr)   (*(volatile double   *)XBOX_PTR(addr))
 
+/* x87 80-bit extended reals in guest memory (fld / fstp tbyte ptr). The
+ * emulated stack holds doubles, so the value is converted on the way in and
+ * out. The C runtime's maths keeps its exact constants this way (asin(+-1)
+ * loads pi/2 from one); read as a float they came out as garbage. */
+static inline double recomp_fld80(uintptr_t p) {
+    uint64_t m; uint16_t se; int e; double v;
+    memcpy(&m, (const void *)p, 8);
+    memcpy(&se, (const void *)(p + 8), 2);
+    e = se & 0x7FFF;
+    if (e == 0x7FFF)
+        v = (m << 1) ? (double)NAN : (double)INFINITY;
+    else if (!m)
+        v = 0.0;
+    else
+        v = ldexp((double)m, e - 16383 - 63);
+    return (se & 0x8000) ? -v : v;
+}
+static inline void recomp_fstp80(uintptr_t p, double d) {
+    uint64_t m = 0; uint16_t se = (uint16_t)(signbit(d) ? 0x8000 : 0);
+    if (isnan(d)) { m = 0xC000000000000000ull; se |= 0x7FFF; }
+    else if (isinf(d)) { m = 0x8000000000000000ull; se |= 0x7FFF; }
+    else if (d != 0.0) {
+        int ex; double f = frexp(fabs(d), &ex);      /* f in [0.5, 1) */
+        m = (uint64_t)ldexp(f, 64);
+        se |= (uint16_t)(ex - 1 + 16383);
+    }
+    memcpy((void *)p, &m, 8);
+    memcpy((void *)(p + 8), &se, 2);
+}
+#define MEM80_PTR(addr) ((uintptr_t)XBOX_PTR(addr))
+
 /* ================================================================
  * SSE / XMM register state
  *

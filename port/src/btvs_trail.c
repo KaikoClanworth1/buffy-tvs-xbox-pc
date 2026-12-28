@@ -406,6 +406,47 @@ int btvs_game_place(const float m[12], float health)
     return 1;
 }
 
+/* Testing (BTVS_TEST_GIVE=<item>, e.g. Crossbow; BTVS_TEST_GIVE_AT=<seconds
+ * after the level is up>, default 6): the player gets an item through the
+ * game's own script function TScriptFunction_Item::Inventory_Add(char *name,
+ * bool, long count) (cdecl, 0x15EB40; it looks up the script definition
+ * "I<name>" and adds it to the inventory of the script's character, which it
+ * reads from the global at 0x7E0E94 -> +0x44). Game thread only. */
+void TScriptFunction_Item_Inventory_Add_0015EB40(void);
+double btvs_trail_level_loaded_at(void);
+static void test_give(void)
+{
+    static int given_run = -1;
+    const char *item = getenv("BTVS_TEST_GIVE"), *at = getenv("BTVS_TEST_GIVE_AT");
+    uint32_t game, pl, mva, r[7], old;
+    uint8_t *mem = (uint8_t *)(uintptr_t)g_xbox_mem_offset;
+    if (!item || !*item || !mem || given_run == btvs_restarts() || btvs_trail_level_loaded_at() <= 0.0)
+        return;
+    if (btvs_uptime() - btvs_trail_level_loaded_at() < (at && atof(at) > 0.0 ? atof(at) : 6.0))
+        return;
+    game = g32(G_GAME);
+    pl = game ? g32(game + 0xF0) : 0;
+    if (!pl)
+        return;
+    given_run = btvs_restarts();
+    r[0] = g_eax; r[1] = g_ecx; r[2] = g_edx; r[3] = g_ebx; r[4] = g_esi; r[5] = g_edi; r[6] = g_esp;
+    mva = (g_esp - 2048) & ~15u;                 /* scratch below anything live on the guest stack */
+    memset(mem + mva, 0, 0x100);
+    *(uint32_t *)(mem + mva + 0x44) = pl;        /* a stand-in for the script's character data */
+    strncpy_s((char *)mem + mva + 0x80, 64, item, _TRUNCATE);
+    old = *(uint32_t *)(mem + 0x7E0E94u);
+    *(uint32_t *)(mem + 0x7E0E94u) = mva;
+    g_esp = mva - 16;
+    g_esp -= 4; *(uint32_t *)(mem + g_esp) = 1;              /* count */
+    g_esp -= 4; *(uint32_t *)(mem + g_esp) = 0;
+    g_esp -= 4; *(uint32_t *)(mem + g_esp) = mva + 0x80;     /* name */
+    g_esp -= 4; *(uint32_t *)(mem + g_esp) = 0;              /* return address */
+    TScriptFunction_Item_Inventory_Add_0015EB40();
+    *(uint32_t *)(mem + 0x7E0E94u) = old;
+    g_eax = r[0]; g_ecx = r[1]; g_edx = r[2]; g_ebx = r[3]; g_esi = r[4]; g_edi = r[5]; g_esp = r[6];
+    btvs_trail("test", "gave=%s", item);
+}
+
 /* 1 while a level is loaded and its player exists. */
 int btvs_game_in_level(char *name, size_t n)
 {
@@ -687,6 +728,7 @@ void btvs_frame_tick(void)
 {
     InitOnceExecuteOnce(&s_once, init_once, NULL, NULL);
     btvs_replay_frame();
+    test_give();
 }
 
 /* ── The game restarts itself inside the process (a level load) ───────────

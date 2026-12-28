@@ -8,7 +8,7 @@ cmake_minimum_required(VERSION 3.20)
 
 project(buffy_tvs C CXX)
 
-set(BTVS_VERSION "0.0.5")
+set(BTVS_VERSION "0.0.6")
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)

@@ -3243,6 +3243,11 @@ class Lifter:
                         return [f"fp_push(MEMF({_fmt_mem(ops[0])})); /* fld float */"]
                     elif ops[0].mem_size == 8:
                         return [f"fp_push(MEMD({_fmt_mem(ops[0])})); /* fld double */"]
+                    elif ops[0].mem_size == 10:
+                        # 80-bit extended real. This fell through to the float
+                        # load below: the CRT's exact constants (asin(+-1) ->
+                        # pi/2) were read as 32-bit floats.
+                        return [f"fp_push(recomp_fld80(MEM80_PTR({_fmt_mem(ops[0])}))); /* fld tbyte */"]
                     return [f"fp_push(MEMF({_fmt_mem(ops[0])})); /* fld */"]
                 if ops[0].type == "reg":
                     # fld st(i) pushes a COPY of st(i). Was a no-op comment,
@@ -3270,6 +3275,10 @@ class Lifter:
                     return [f"MEMF({_fmt_mem(ops[0])}) = (float)fp_top();{do_pop} /* {m} */"]
                 elif ops[0].mem_size == 8:
                     return [f"MEMD({_fmt_mem(ops[0])}) = fp_top();{do_pop} /* {m} */"]
+                elif ops[0].mem_size == 10:
+                    # fstp tbyte ptr (there is no fst m80). Was a bare comment:
+                    # nothing stored and, worse, nothing popped.
+                    return [f"recomp_fstp80(MEM80_PTR({_fmt_mem(ops[0])}), fp_top());{do_pop} /* {m} tbyte */"]
             # fst/fstp st(i): copy st0 to st(i); fstp then pops. This used to be
             # a bare comment -- a no-op -- which LEAKS the FPU stack. `fstp st(0)`
             # is the common idiom for "pop the value fptan/fsincos just pushed";
