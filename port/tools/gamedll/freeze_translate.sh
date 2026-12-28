@@ -18,6 +18,12 @@ PY="$W/venv/Scripts/python.exe"
 export MSYS2_ARG_CONV_EXCL='*'
 cd "$W"
 rm -rf freeze && mkdir freeze
+# Freeze the committed files only, never the working checkout: its
+# xboxrecomp/tools/disasm/output and game_files are made from the game and
+# must not get into the exe (28 Dec 2026: they did, 47 MB instead of 24).
+mkdir freeze/src && git -C "$PORT/.." archive HEAD xboxrecomp port/tools | tar -x -C freeze/src
+TK="$W/freeze/src/xboxrecomp"
+HERE="$W/freeze/src/port/tools/gamedll"
 # PYTHONPATH: PyInstaller gathers the "tools" package before it reads --paths
 PYTHONPATH="$TK" bash "$PORT/tools/limit.sh" "$PY" -m PyInstaller --noconfirm --clean --onefile --console --name btvs_translate \
     --distpath "$W/freeze/dist" --workpath "$W/freeze/work" --specpath "$W/freeze" \

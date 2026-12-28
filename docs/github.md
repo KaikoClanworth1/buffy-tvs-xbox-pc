@@ -227,6 +227,7 @@ Every step that publishes something (5 to 8) needs the owner's go-ahead for that
 | [v0.0.3](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.3) | 16 Dec 2026 | `0837978` (tag `v0.0.3`) | `Buffy-the-Vampire-Slayer-PC-v0.0.3-Windows-x64.zip`, 105,107,441 bytes | `a948bb22763b1556e915d6ea39488a9dd34cb7cf073fc4c838b0d86548ddd0e7` |
 | [v0.0.4](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.4) | 24 Dec 2026 | `c2e21f1` (tag `v0.0.4`) | `Buffy-the-Vampire-Slayer-PC-v0.0.4-Windows-x64.zip`, 105,578,104 bytes | `9ebd56320f7bf8f753ee1e82892910563a420679e7d5d581f0c5d5374ddcea46` |
 | [v0.0.5](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.5) | 26 Dec 2026 | `b1e99d5` (tag `v0.0.5`) | `Buffy-the-Vampire-Slayer-PC-v0.0.5-Windows-x64.zip`, 105,616,891 bytes | `6a3d0b216c0165e7f2f26a8a87beb841e989c210b7f8f9972aee4c233faa2041` |
+| [v0.0.6](https://github.com/KaikoClanworth1/buffy-tvs-xbox-pc/releases/tag/v0.0.6) | 28 Dec 2026 | `916a5f4` (tag `v0.0.6`) | `Buffy-the-Vampire-Slayer-PC-v0.0.6-Windows-x64.zip`, 105,755,955 bytes | `9ff5e4543fcb56b0533fed4bbc6792617d3fb9182e223b896f9cbca4fed37bcb` |
 
 **22 Nov 2026: the repository was made public and v0.0.1 published**, on the owner's go-ahead (relayed, then
 confirmed by the owner in the GitHub session: "Yes, go public"). The zip is Extras' (`docs/AREAS.md`, "The
@@ -409,3 +410,27 @@ for the updater.
   credit on the main menu (4:3, 640x480).
 - After publishing, without a sign-in: the download's SHA-256 is right, `releases/latest` leads to v0.0.5, and a
   released v0.0.4 launcher offers 0.0.5 and asks its question in the window (answered No).
+
+**28 Dec 2026: v0.0.6 published** (first-person and sniper aim; from the player report `20261227-195143-67f565`),
+on the owner's word ("release v0.0.6 with the fix when it's tested"). Notes of 900 characters.
+
+- The fault: the lifter translated `fld tbyte ptr` as a 32-bit float load and dropped `fstp tbyte ptr`, so the C
+  runtime's `asin(+-1)` (which loads pi/2 from an 80-bit constant) returned about 0. `TCCFirstPerson::ControlCamera`
+  multiplies the aim speed by `asin` of the zoom ratio, 1.0 at the default zoom: the aim never moved.
+- **The translator changed, so `btvs_translate.exe` was frozen again and the kit has a new Id**: an update to this
+  version builds the game's code again on the player's PC.
+- **Two traps, both caught by the checklist's step 4 before anything was published.** (1) The first fix used `frexp`:
+  fine in the developer's build (MSVC), an error with the kit's compiler, which has no maths library. The fresh
+  install failed and the updater put the v0.0.5 copy back untouched. Code in `recomp_types.h` must not call the
+  maths library. (2) Freezing the translator from the working checkout swept `xboxrecomp/tools/disasm/output`
+  (made from the game) into the exe, 47 MB instead of 24. `freeze_translate.sh` now freezes a `git archive` copy.
+- Before publishing: package check passed (278 files). The released v0.0.5 launcher's **Update...** button on a
+  hidden desktop took this zip from a local address: 486 s, kit Id new, settings checksum and saves marker
+  unchanged. A fresh install from the disc image ended with code 0 (in the folder of the failed first try, as the
+  launcher's message says to). In both copies, hidden: `BTVS_MAP=m00_spanishmission_2`, the report's spot, the
+  crossbow from `BTVS_TEST_GIVE`: the sniper view turned with both sticks and fired (frame dumps looked at).
+- After publishing, without a sign-in: the download's SHA-256 is right, `releases/latest` leads to v0.0.6, a released
+  v0.0.5 launcher offers 0.0.6 in its window (answered No). The report is answered as fixed in 0.0.6.
+- Found on the way, not fixed: a report sent online has no `save\` or `launch.bin`, so its frame recording cannot be
+  replayed exactly (the replay starts from a fresh game and drifts); only "straight to the spot" works, without the
+  player's inventory. And a click of the left stick (the report shortcut) is easy to press by accident in play.
