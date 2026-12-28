@@ -407,26 +407,45 @@ void recomp_trace_esp(const char *name, const char *tag);
  * out. The C runtime's maths keeps its exact constants this way (asin(+-1)
  * loads pi/2 from one); read as a float they came out as garbage. */
 static inline double recomp_fld80(uintptr_t p) {
-    uint64_t m; uint16_t se; int e; double v;
+    /* bits only: the code the player's PC compiles has no maths library */
+    uint64_t m, bits; uint16_t se; int e; double v;
     memcpy(&m, (const void *)p, 8);
     memcpy(&se, (const void *)(p + 8), 2);
     e = se & 0x7FFF;
-    if (e == 0x7FFF)
-        v = (m << 1) ? (double)NAN : (double)INFINITY;
-    else if (!m)
-        v = 0.0;
-    else
-        v = ldexp((double)m, e - 16383 - 63);
-    return (se & 0x8000) ? -v : v;
+    bits = (uint64_t)(se >> 15) << 63;
+    if (e == 0x7FFF) {
+        bits |= 0x7FF0000000000000ull | ((m << 1) ? 0x0008000000000000ull : 0);
+    } else if (m) {
+        uint64_t mant;
+        while (!(m >> 63)) { m <<= 1; e--; }            /* unnormal: bring the top bit up */
+        mant = (m >> 11) + ((m >> 10) & 1);             /* 53 bits, rounded to nearest */
+        if (mant >> 53) { mant >>= 1; e++; }
+        e = e - 16383 + 1023;
+        if (e >= 0x7FF)
+            bits |= 0x7FF0000000000000ull;              /* too large for a double: infinity */
+        else if (e > 0)
+            bits |= ((uint64_t)e << 52) | (mant & 0x000FFFFFFFFFFFFFull);
+        else if (e > -52)
+            bits |= mant >> (1 - e);                    /* a denormal double */
+        /* else too small: zero */
+    }
+    memcpy(&v, &bits, 8);
+    return v;
 }
 static inline void recomp_fstp80(uintptr_t p, double d) {
-    uint64_t m = 0; uint16_t se = (uint16_t)(signbit(d) ? 0x8000 : 0);
-    if (isnan(d)) { m = 0xC000000000000000ull; se |= 0x7FFF; }
-    else if (isinf(d)) { m = 0x8000000000000000ull; se |= 0x7FFF; }
-    else if (d != 0.0) {
-        int ex; double f = frexp(fabs(d), &ex);      /* f in [0.5, 1) */
-        m = (uint64_t)ldexp(f, 64);
-        se |= (uint16_t)(ex - 1 + 16383);
+    uint64_t bits, frac, m = 0; uint16_t se; int e;
+    memcpy(&bits, &d, 8);
+    se = (uint16_t)((bits >> 63) << 15);
+    e = (int)((bits >> 52) & 0x7FF);
+    frac = bits & 0x000FFFFFFFFFFFFFull;
+    if (e == 0x7FF) {
+        m = 0x8000000000000000ull | (frac << 11);       /* infinity, or the NaN's payload */
+        se |= 0x7FFF;
+    } else if (e || frac) {
+        if (e) frac |= 0x0010000000000000ull;
+        else { e = 1; while (!(frac >> 52)) { frac <<= 1; e--; } }   /* a denormal double */
+        m = frac << 11;
+        se |= (uint16_t)(e - 1023 + 16383);
     }
     memcpy((void *)p, &m, 8);
     memcpy((void *)(p + 8), &se, 2);
