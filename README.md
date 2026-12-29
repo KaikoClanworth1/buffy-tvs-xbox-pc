@@ -109,7 +109,7 @@ The port adds these keys:
 | Key | What it does |
 |---|---|
 | **F11**, or **Alt+Enter** | Fullscreen on / off |
-| **F12**, or a click of the left stick | Make a problem report |
+| **F12** | Make a problem report |
 
 Picture, sound and control settings are in the game's **Options**.
 

@@ -96,8 +96,9 @@ How the game is read (addresses in `btvs_trail.c`, section GAME HOOKS; found in 
 
 ## Report a Problem
 
-`btvs_report_create(text)` (Menu's page), the hotkey (F12 or a left-stick click; `btvs_settings.ini`
-`[report] hotkey` 0 off / 1 both / 2 F12 only; read by its own thread, only while the game's window is in
+`btvs_report_create(text)` (Menu's page), the hotkey (F12; `btvs_settings.ini`
+`[report] hotkey` 0 off / 1 on, and `stick_click=1` adds a left-stick click, off by default since 29 Dec
+because players press it by accident in play; read by its own thread, only while the game's window is in
 front, so it works when the game is frozen), or `BTVS_TEST_REPORT_AT=<seconds>` in a test run
 (`BTVS_TEST_REPORT_TEXT`). `btvs_report_prepare()` takes the screenshot when the pause menu opens.
 

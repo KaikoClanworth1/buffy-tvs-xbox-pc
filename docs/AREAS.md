@@ -543,7 +543,7 @@ numbers are of 24d9881; the full audit is what these lists are cut from.
   `btvs.h`; `btvs_mem_text()` in `btvs_log.h` formats it). (3) Please read the settings file from
   `btvs_settings_path()` (`btvs_log.h`: `BTVS_SETTINGS` if set, else `<exe>tvs_settings.ini`): `BTVS_REPLAY`
   points it at the report's copy. (4) Settings Logs reads straight from the ini: `[Report] Hotkey` = 0 off,
-  1 F12 + left stick click (default), 2 F12 only. (5) Log every change: `btvs_trail("setting", "%s.%s=%s", ...)`.
+  1 F12 (default); `[Report] stick_click` = 1 adds the left stick click (off by default since 29 Dec). (5) Log every change: `btvs_trail("setting", "%s.%s=%s", ...)`.
   (6) Menu ids: the trail logs `menu screen=<id>` from `GUI::TManager::SetMenu`; if you learn the id -> screen
   names, tell Logs (or add a name table) so the trail reads better.
 - **Extras**: `python port/tools/report_symbols.py <out>` writes `btvs_symbols.txt` (function names for crash

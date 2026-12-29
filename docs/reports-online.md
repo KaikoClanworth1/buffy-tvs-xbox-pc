@@ -11,8 +11,8 @@ read the answer in the launcher. The server is the one the SvR 2011 port runs; i
 | Code | `port/src/btvs_ports.c/.h` (the sending; used by both programs), `port/launcher/btvs_reports.inc` (the launcher's window), the report pages in `port/src/btvs_menu.c` |
 
 **Nothing is sent by itself**, not even after a crash: only when the player presses Send (in the game: Send Report or
-Send Suggestion). Answers are asked for only when they press Check for answers. F12 and the left-stick click save a
-report on the PC, as before, and send nothing.
+Send Suggestion). Answers are asked for only when they press Check for answers. F12 saves a
+report on the PC, as before, and sends nothing.
 
 ## In the game
 

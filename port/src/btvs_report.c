@@ -20,8 +20,8 @@
  *
  * The in-game page (Menu area) calls btvs_report_prepare() when the pause
  * menu opens and btvs_report_create() when the player confirms. The hotkey
- * (F12, or a click of the left stick; btvs_settings.ini [report] hotkey=
- * 0 off, 1 both (default), 2 F12 only) is watched by a thread of its own, so
+ * (F12; btvs_settings.ini [report] hotkey=0 turns it off, stick_click=1 adds
+ * a click of the left stick, off by default) is watched by a thread of its own, so
  * a report can be made while the game is frozen.
  *
  * Test aids: BTVS_TEST_REPORT_AT=<seconds> makes a report then (with
@@ -793,7 +793,7 @@ static DWORD WINAPI hotkey_thread(LPVOID arg)
 {
     int was_down = 1;            /* a key held as the game starts is not a press */
     DWORD last = 0, mode_tick = 0;
-    int mode = 1;
+    int mode = 1, stick = 0;
     (void)arg;
     for (;;) {
         int down = 0;
@@ -802,6 +802,10 @@ static DWORD WINAPI hotkey_thread(LPVOID arg)
         if (now - mode_tick > 2000) {       /* the Menu area can switch it while the game runs */
             mode_tick = now;
             mode = btvs_setting_int("report", "hotkey", 1);
+            /* The stick click is off unless asked for: it is pressed by accident in play (a player made
+             * ten reports in one session, 27 Dec). Its own key, because every settings file already
+             * holds hotkey=1 from the time 1 meant "F12 and the stick". */
+            stick = btvs_setting_int("report", "stick_click", 0);
         }
         if (!mode || !ours_in_front()) {
             was_down = 0;
@@ -809,7 +813,7 @@ static DWORD WINAPI hotkey_thread(LPVOID arg)
         }
         if (GetAsyncKeyState(VK_F12) & 0x8000)
             down = 1;
-        if (mode == 1)
+        if (stick)
             for (i = 0; i < 4 && !down; i++) {
                 XINPUT_STATE st;
                 if (XInputGetState(i, &st) == ERROR_SUCCESS && (st.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB))
